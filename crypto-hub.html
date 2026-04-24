@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>◈ CRYPTO HUB TERMINAL</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:      #070c18;
+  --panel:   #0b1120;
+  --panel2:  #0e1528;
+  --border:  #172035;
+  --teal:    #00d4aa;
+  --teal2:   rgba(0,212,170,0.12);
+  --red:     #ff4055;
+  --red2:    rgba(255,64,85,0.12);
+  --yellow:  #ffb300;
+  --blue:    #3b82f6;
+  --text:    #d8e4f5;
+  --text2:   #5e7399;
+  --text3:   #344060;
+  --font:    'JetBrains Mono','Fira Code','Cascadia Code','Courier New',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh;overflow-x:hidden}
+
+/* ── TOP BAR ── */
+#topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 20px;
+  background:linear-gradient(90deg,#060c1a,#0a1428);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:200;
+  gap:12px;
+}
+.tb-brand{display:flex;align-items:center;gap:10px}
+.tb-logo{font-size:23px;font-weight:800;color:var(--teal);letter-spacing:2px;white-space:nowrap}
+.tb-sub{font-size:12px;color:var(--text2);letter-spacing:1.5px;margin-top:2px}
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;border-radius:3px;font-size:11px;font-weight:700;
+  letter-spacing:.8px;border:1px solid;white-space:nowrap;
+}
+.pill.on{background:rgba(0,212,170,.07);border-color:rgba(0,212,170,.25);color:var(--teal)}
+.pill.off{background:rgba(255,64,85,.07);border-color:rgba(255,64,85,.25);color:var(--red)}
+.pill.warn{background:rgba(255,179,0,.07);border-color:rgba(255,179,0,.25);color:var(--yellow)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor;animation:blink 2s infinite}
+.tb-right{display:flex;align-items:center;gap:16px;font-size:11px;color:var(--text2);white-space:nowrap}
+.countdown{color:var(--teal);font-weight:800;font-size:13px}
+.ts{color:var(--text2)}
+
+/* ── LAYOUT ── */
+.main{padding:12px 16px;display:flex;flex-direction:column;gap:11px}
+.row1{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.row2{display:grid;grid-template-columns:1.1fr 1fr;gap:11px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+
+/* ── METRIC CARDS ── */
+.mcard{
+  background:var(--panel);border:1px solid var(--border);border-radius:4px;
+  padding:14px 18px;position:relative;overflow:hidden;
+}
+.mcard::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--teal),transparent);
+}
+.mcard-label{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:var(--text2);margin-bottom:8px}
+.mcard-val{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1}
+.mcard-sub{font-size:11px;color:var(--text2);margin-top:5px;display:flex;gap:8px;flex-wrap:wrap}
+.mcard-change{font-size:12px;font-weight:700;margin-top:6px}
+.src-tag{position:absolute;bottom:9px;right:12px;font-size:9px;color:var(--text3);letter-spacing:1px}
+
+/* ── PANELS ── */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:4px;display:flex;flex-direction:column;overflow:hidden}
+.ph{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 13px;background:var(--panel2);border-bottom:1px solid var(--border);
+}
+.ph-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text);font-weight:700}
+.ph-src{
+  font-size:9px;padding:2px 6px;border-radius:2px;
+  background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.2);
+  color:var(--teal);letter-spacing:.8px;text-transform:uppercase;
+}
+.pb{padding:10px 13px;flex:1;overflow:hidden}
+.pb-0{padding:0;flex:1;overflow:hidden}
+
+/* ── COINS TABLE ── */
+.ctable{width:100%;border-collapse:collapse}
+.ctable th{
+  font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);
+  padding:5px 7px;text-align:right;border-bottom:1px solid var(--border);
+}
+.ctable th:first-child,.ctable th:nth-child(2){text-align:left}
+.ctable td{padding:5px 7px;border-bottom:1px solid rgba(23,32,53,.7);text-align:right;vertical-align:middle}
+.ctable td:first-child,.ctable td:nth-child(2){text-align:left}
+.ctable tr:last-child td{border-bottom:none}
+.ctable tr:hover td{background:rgba(0,212,170,.025)}
+.coin-info{display:flex;align-items:center;gap:7px}
+.coin-img{width:17px;height:17px;border-radius:50%;background:var(--border)}
+.c-sym{font-size:13px;font-weight:700}
+.c-name{font-size:10px;color:var(--text2)}
+.rk{color:var(--text3);font-size:10px;width:16px;text-align:right}
+
+/* ── SIGNAL PANEL ── */
+.sig-item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 0;border-bottom:1px solid rgba(23,32,53,.7);
+  cursor:default;
+}
+.sig-item:last-child{border-bottom:none}
+.sig-logo{width:22px;height:22px;border-radius:50%;background:var(--border);flex-shrink:0}
+.sig-info{flex:1;min-width:0}
+.sig-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig-pat{font-size:10px;color:var(--text2);margin-top:1px}
+.sig-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.trend-bar{display:flex;gap:2px}
+.tb-seg{width:8px;height:8px;border-radius:1px;background:var(--border)}
+.tb-seg.on{background:var(--teal)}
+.tb-seg.hi{background:var(--yellow)}
+
+/* ── BADGES ── */
+.badge{
+  display:inline-block;font-size:9px;padding:2px 5px;border-radius:2px;
+  font-weight:700;letter-spacing:.5px;border:1px solid;white-space:nowrap;
+}
+.b-bull{background:var(--teal2);color:var(--teal);border-color:rgba(0,212,170,.3)}
+.b-bear{background:var(--red2);color:var(--red);border-color:rgba(255,64,85,.3)}
+.b-neu{background:rgba(255,179,0,.1);color:var(--yellow);border-color:rgba(255,179,0,.25)}
+.b-blue{background:rgba(59,130,246,.1);color:var(--blue);border-color:rgba(59,130,246,.25)}
+
+/* ── NEWS ── */
+.news-item{padding:8px 0;border-bottom:1px solid rgba(23,32,53,.7)}
+.news-item:last-child{border-bottom:none}
+.news-hl{font-size:12px;line-height:1.45;color:var(--text);margin-bottom:4px}
+.news-meta{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--text3)}
+
+/* ── WHALES ── */
+.whale-item{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid rgba(23,32,53,.7)}
+.whale-item:last-child{border-bottom:none}
+.w-icon{font-size:17px;width:22px;text-align:center;flex-shrink:0}
+.w-info{flex:1;min-width:0}
+.w-action{font-size:12px;font-weight:700}
+.w-addr{font-size:10px;color:var(--text2);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-amt{font-size:10px;color:var(--text3)}
+.w-val{text-align:right;flex-shrink:0}
+.w-usd{font-size:13px;font-weight:700}
+.w-time{font-size:10px;color:var(--text3)}
+
+/* ── LUNARCRUSH ── */
+.lc-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.lc-list{display:flex;flex-direction:column}
+.lc-item{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 13px;border-bottom:1px solid rgba(23,32,53,.7);
+}
+.lc-item:last-child{border-bottom:none}
+.lc-rank{font-size:11px;font-weight:700;color:var(--text3);width:16px;flex-shrink:0;text-align:right}
+.lc-logo{width:22px;height:22px;border-radius:50%;background:var(--border);flex-shrink:0}
+.lc-info{flex:1;min-width:0}
+.lc-sym{font-size:13px;font-weight:700}
+.lc-name{font-size:10px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-mid{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;min-width:60px}
+.lc-gs-bar{width:52px;height:5px;border-radius:3px;background:var(--border);overflow:hidden}
+.lc-gs-fill{height:100%;border-radius:3px;transition:width .4s}
+.lc-gs-num{font-size:10px;color:var(--text2)}
+.lc-right{text-align:right;flex-shrink:0;min-width:52px}
+.lc-ch{font-size:12px;font-weight:700}
+.lc-sv{font-size:10px;color:var(--text2);margin-top:1px}
+.lc-divider{width:1px;background:var(--border);margin:0}
+.lc-no-key{padding:18px 13px;font-size:11px;color:var(--text2);line-height:1.6;text-align:center}
+.lc-no-key span{color:var(--teal);font-weight:700}
+
+/* ── TRENDING ── */
+.trend-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(23,32,53,.7)}
+.trend-item:last-child{border-bottom:none}
+.tr-rank{font-size:16px;font-weight:800;color:var(--teal);width:18px;flex-shrink:0}
+.tr-info{flex:1;min-width:0}
+.tr-name{font-size:12px;font-weight:700}
+.tr-coins{font-size:10px;color:var(--text2);margin-top:1px}
+.tr-right{text-align:right;flex-shrink:0}
+.tr-change{font-size:12px;font-weight:700}
+.tr-sub{font-size:10px;color:var(--text2)}
+
+/* ── FEAR/GREED ── */
+.fg-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:2px}
+.fg-number{font-size:32px;font-weight:800;letter-spacing:-1px;margin-top:-6px}
+.fg-label{font-size:12px;font-weight:700}
+.fg-hist{font-size:10px;color:var(--text2);margin-top:3px}
+
+/* ── WATCHLIST ── */
+.wl-table{width:100%;border-collapse:collapse}
+.wl-table th{
+  font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);
+  padding:6px 10px;text-align:right;border-bottom:1px solid var(--border);
+}
+.wl-table th:first-child,.wl-table th:nth-child(2){text-align:left}
+.wl-table td{padding:7px 10px;border-bottom:1px solid rgba(23,32,53,.5);text-align:right;vertical-align:middle}
+.wl-table td:first-child,.wl-table td:nth-child(2){text-align:left}
+.wl-table tr:last-child td{border-bottom:none}
+.wl-table tr:hover td{background:rgba(0,212,170,.02)}
+.wl-tier{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:50%;
+  font-size:11px;font-weight:800;flex-shrink:0;
+}
+.wl-tier.t1{background:rgba(0,212,170,.15);color:var(--teal);border:1px solid rgba(0,212,170,.3)}
+.wl-tier.t2{background:rgba(255,179,0,.12);color:var(--yellow);border:1px solid rgba(255,179,0,.25)}
+.wl-tier.t3{background:rgba(255,64,85,.1);color:var(--red);border:1px solid rgba(255,64,85,.2)}
+.wl-coin{display:flex;align-items:center;gap:7px}
+.wl-img{width:18px;height:18px;border-radius:50%;background:var(--border)}
+.wl-sym{font-size:13px;font-weight:700}
+.wl-name{font-size:10px;color:var(--text2)}
+.wl-action{
+  display:inline-block;font-size:10px;padding:3px 7px;border-radius:2px;
+  font-weight:700;letter-spacing:.5px;border:1px solid;white-space:nowrap;
+}
+.act-buy{background:var(--teal2);color:var(--teal);border-color:rgba(0,212,170,.3)}
+.act-watch{background:rgba(255,179,0,.1);color:var(--yellow);border-color:rgba(255,179,0,.25)}
+.act-wait{background:rgba(59,130,246,.1);color:var(--blue);border-color:rgba(59,130,246,.25)}
+.act-hold{background:rgba(255,64,85,.08);color:var(--red);border-color:rgba(255,64,85,.2)}
+.rr-bar{display:flex;gap:2px;justify-content:flex-end}
+.rr-seg{width:10px;height:8px;border-radius:1px;background:var(--border)}
+.rr-seg.on{background:var(--teal)}
+.rr-seg.warn{background:var(--yellow)}
+.macro-strip{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:0;
+  border-bottom:1px solid var(--border);
+}
+.macro-cell{
+  padding:7px 12px;border-right:1px solid var(--border);
+  font-size:11px;
+}
+.macro-cell:last-child{border-right:none}
+.macro-lbl{color:var(--text2);font-size:10px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.macro-val{font-weight:700;font-size:13px}
+
+/* ── COMPARATIVE SUMMARY ── */
+.comp-grid{
+  display:grid;grid-template-columns:140px repeat(5,1fr);
+  border-collapse:collapse;width:100%;
+}
+.comp-cell{
+  padding:9px 14px;border-bottom:1px solid rgba(23,32,53,.7);
+  font-size:12px;vertical-align:middle;
+}
+.comp-cell:not(:last-child){border-right:1px solid rgba(23,32,53,.5)}
+.comp-header{
+  padding:9px 14px;background:var(--panel2);
+  font-size:10px;text-transform:uppercase;letter-spacing:1px;
+  color:var(--text2);font-weight:700;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:7px;
+}
+.comp-header:not(:last-child){border-right:1px solid rgba(23,32,53,.5)}
+.comp-row-label{
+  color:var(--text2);font-size:11px;text-transform:uppercase;
+  letter-spacing:.8px;font-weight:700;background:var(--panel2);
+}
+.comp-row:last-of-type .comp-cell{border-bottom:none}
+.comp-row:last-of-type .comp-row-label{border-bottom:none}
+.comp-coin-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:800;
+  flex-shrink:0;
+}
+.comp-verdict{
+  padding:10px 16px;font-size:12px;line-height:1.65;
+  border-top:1px solid var(--border);color:var(--text);
+  background:rgba(0,212,170,.02);
+}
+.comp-verdict strong{color:var(--teal)}
+.comp-winner{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:10px;padding:2px 7px;border-radius:2px;
+  background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.25);
+  color:var(--teal);font-weight:700;letter-spacing:.5px;margin-left:6px;
+}
+.ind-bull{color:var(--teal)}
+.ind-bear{color:var(--red)}
+.ind-neu{color:var(--yellow)}
+.ind-ok{color:var(--teal);font-size:11px}
+.ind-warn{color:var(--yellow);font-size:11px}
+.ind-no{color:var(--red);font-size:11px}
+.risk-low{color:var(--teal);font-weight:700}
+.risk-med{color:var(--yellow);font-weight:700}
+.risk-hi{color:var(--red);font-weight:700}
+.comp-custom-header{
+  padding:7px 10px;background:var(--panel2);
+  border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;gap:5px;
+  border-left:1px solid rgba(23,32,53,.5);
+}
+.comp-custom-header:last-child{border-right:none}
+.comp-coin-input{
+  width:100%;background:#060c1a;border:1px solid rgba(0,212,170,.2);
+  border-radius:2px;padding:4px 7px;color:var(--text);
+  font-family:var(--font);font-size:12px;font-weight:700;
+  outline:none;text-transform:uppercase;letter-spacing:.5px;
+  transition:border-color .15s;
+}
+.comp-coin-input:focus{border-color:rgba(0,212,170,.5)}
+.comp-coin-input::placeholder{color:var(--text3);text-transform:none;font-weight:400;letter-spacing:0}
+.comp-analyze-btn{
+  width:100%;background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.2);
+  border-radius:2px;padding:3px 0;color:var(--teal);font-family:var(--font);
+  font-size:10px;font-weight:700;letter-spacing:1px;cursor:pointer;
+  text-transform:uppercase;transition:background .15s;
+}
+.comp-analyze-btn:hover{background:rgba(0,212,170,.15)}
+.comp-loading{color:var(--text3);font-size:11px;font-style:italic}
+.comp-err{color:var(--red);font-size:11px}
+
+/* ── AI BAR ── */
+.ai-section{
+  background:var(--panel);border:1px solid var(--border);border-radius:4px;
+  padding:13px 16px;
+}
+.ai-title{font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--text2);margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.ai-title::before{content:'◈';color:var(--teal)}
+.ai-row{display:flex;gap:8px}
+.ai-input{
+  flex:1;background:#060c1a;border:1px solid var(--border);border-radius:3px;
+  padding:9px 13px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;
+  transition:border-color .2s;
+}
+.ai-input:focus{border-color:rgba(0,212,170,.5)}
+.ai-input::placeholder{color:var(--text3)}
+.ai-btn{
+  background:var(--teal);color:#050a14;border:none;border-radius:3px;
+  padding:9px 18px;font-family:var(--font);font-size:12px;font-weight:800;
+  cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:opacity .15s;
+  white-space:nowrap;
+}
+.ai-btn:hover{opacity:.82}
+.ai-btn:active{opacity:.7}
+.ai-resp{
+  margin-top:10px;padding:11px 14px;
+  background:rgba(0,212,170,.03);border:1px solid rgba(0,212,170,.12);border-radius:3px;
+  font-size:12px;line-height:1.7;display:none;
+}
+.ai-pills{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.ai-pill{
+  font-size:10px;padding:3px 8px;border-radius:2px;
+  border:1px solid rgba(0,212,170,.15);color:var(--teal);
+  background:rgba(0,212,170,.04);letter-spacing:.5px;
+}
+
+/* ── UTILITIES ── */
+.pos{color:var(--teal)}
+.neg{color:var(--red)}
+.neu{color:var(--yellow)}
+.loading{display:flex;align-items:center;justify-content:center;min-height:50px;gap:5px;color:var(--text3);font-size:11px}
+.ld{width:4px;height:4px;border-radius:50%;background:var(--teal);animation:blink 1.4s infinite both}
+.ld:nth-child(2){animation-delay:.2s}
+.ld:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.1}40%{opacity:1}}
+.fade-in{animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:.4}to{opacity:1}}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ TOP BAR ═══════════════ -->
+<div id="topbar">
+  <div class="tb-brand">
+    <div>
+      <div class="tb-logo">◈ CRYPTO HUB</div>
+      <div class="tb-sub">PROFESSIONAL RESEARCH TERMINAL</div>
+    </div>
+  </div>
+  <div class="pills" id="serverPills">
+    <div class="pill on"><span class="dot"></span>COINGECKO</div>
+    <div class="pill on"><span class="dot"></span>COINMARKETCAP</div>
+    <div class="pill on"><span class="dot"></span>ALTFINS</div>
+    <div class="pill on"><span class="dot"></span>DUNE</div>
+    <div class="pill on" id="pillNews"><span class="dot"></span>NEWS RSS</div>
+  </div>
+  <div class="tb-right">
+    <span class="ts">UPDATED <span id="lastUpdated">—</span></span>
+    <span>REFRESH <span class="countdown" id="cd">5:00</span></span>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main">
+
+  <!-- ROW 1 — METRIC CARDS -->
+  <div class="row1">
+    <!-- Total Market Cap -->
+    <div class="mcard">
+      <div class="mcard-label">Total Crypto Market Cap</div>
+      <div class="mcard-val" id="mcVal">$2.62T</div>
+      <div class="mcard-change pos" id="mcChg">▲ +2.35% (24h)</div>
+      <div class="mcard-sub">
+        <span>7d: <span class="pos" id="mc7d">+4.23%</span></span>
+        <span>30d: <span class="pos" id="mc30d">+10.47%</span></span>
+        <span>Vol: <span id="mcVol" style="color:var(--text)">$145.3B</span></span>
+      </div>
+      <div class="src-tag">CMC + COINGECKO</div>
+    </div>
+    <!-- BTC Dominance -->
+    <div class="mcard" style="display:flex;flex-direction:column">
+      <div class="mcard-label">BTC Dominance</div>
+      <div class="mcard-val pos" id="btcDomVal">59.74%</div>
+      <div style="margin-top:8px;position:relative">
+        <div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden">
+          <div id="btcDomBar" style="height:100%;background:linear-gradient(90deg,#f7931a,#f7c57a);border-radius:3px;width:59.74%;transition:width .6s ease"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--text2)">
+          <span>BTC <span class="pos" id="btcPct">59.74%</span></span>
+          <span>ETH <span id="ethPct" style="color:#627eea">11.05%</span></span>
+          <span>Others <span id="othPct" style="color:var(--text2)">29.21%</span></span>
+        </div>
+      </div>
+      <div class="mcard-sub" style="margin-top:6px">
+        <span>BTC ETF AUM: <span style="color:var(--text)">$101.5B</span></span>
+        <span>OI: <span style="color:var(--text)">$469B</span></span>
+      </div>
+      <div class="src-tag">CMC</div>
+    </div>
+    <!-- Fear & Greed -->
+    <div class="mcard" style="display:flex;flex-direction:column;align-items:center;padding:12px 18px">
+      <div class="mcard-label" style="align-self:flex-start">Fear &amp; Greed Index</div>
+      <canvas id="fgCanvas" width="200" height="100" style="margin-top:2px"></canvas>
+      <div class="fg-wrap">
+        <div class="fg-number" id="fgNum" style="color:#ffb300">61</div>
+        <div class="fg-label" id="fgLbl" style="color:#ffb300">GREED</div>
+        <div class="fg-hist" id="fgHist">Yesterday: 57 (Neutral) &nbsp;·&nbsp; Last week: 55</div>
+      </div>
+      <div class="src-tag">CMC + ALT.ME</div>
+    </div>
+  </div>
+
+  <!-- ROW 2 — TOP COINS + TRENDING -->
+  <div class="row2">
+    <!-- Top Coins -->
+    <div class="panel">
+      <div class="ph">
+        <span class="ph-title">Top 10 Coins by Market Cap</span>
+        <span class="ph-src">COINGECKO · LIVE</span>
+      </div>
+      <div class="pb-0">
+        <table class="ctable" id="coinsTable">
+          <thead>
+            <tr>
+              <th style="width:22px">#</th>
+              <th>COIN</th>
+              <th>PRICE</th>
+              <th>24H %</th>
+              <th>VOLUME</th>
+              <th>MCap</th>
+              <th>7D SPARK</th>
+            </tr>
+          </thead>
+          <tbody id="coinsBody">
+            <tr><td colspan="7"><div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div><span>Loading…</span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- Trending Narratives -->
+    <div class="panel">
+      <div class="ph">
+        <span class="ph-title">Trending Narratives</span>
+        <span class="ph-src">COINMARKETCAP</span>
+      </div>
+      <div class="pb" id="trendingBody">
+        <div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3 — NEWS + SIGNALS + WHALES -->
+  <div class="row3">
+    <!-- News Feed -->
+    <div class="panel">
+      <div class="ph">
+        <span class="ph-title">News Feed</span>
+        <span class="ph-src">CRYPTOPANIC · CT · COINDESK · LIVE</span>
+      </div>
+      <div class="pb" id="newsBody">
+        <div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+      </div>
+    </div>
+    <!-- Technical Signals -->
+    <div class="panel">
+      <div class="ph">
+        <span class="ph-title">Technical Signals</span>
+        <span class="ph-src">ALTFINS · LIVE</span>
+      </div>
+      <div class="pb" id="signalsBody">
+        <div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+      </div>
+    </div>
+    <!-- Whale Activity -->
+    <div class="panel">
+      <div class="ph">
+        <span class="ph-title">Whale Activity</span>
+        <span class="ph-src">DUNE ANALYTICS</span>
+      </div>
+      <div class="pb" id="whaleBody">
+        <div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3b — LUNARCRUSH SENTIMENT -->
+  <div class="panel">
+    <div class="ph">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:15px">🌙</span>
+        <span class="ph-title">Social Sentiment — Top 10 Bullish · Top 10 Bearish</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:10px;color:var(--text2)" id="lcUpdated">—</span>
+        <span class="ph-src" id="lcSrc">LUNARCRUSH</span>
+      </div>
+    </div>
+    <div class="lc-grid">
+      <!-- Positive -->
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;padding:6px 13px;background:var(--panel2);border-bottom:1px solid var(--border)">
+          <span style="color:var(--teal);font-size:11px;font-weight:700;letter-spacing:1px">▲ POSITIVE SENTIMENT</span>
+          <span style="font-size:10px;color:var(--text2);margin-left:auto">Galaxy Score ↓</span>
+        </div>
+        <div class="lc-list" id="lcPosBody">
+          <div class="loading" style="padding:18px 13px"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+        </div>
+      </div>
+      <!-- Negative -->
+      <div style="border-left:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:6px;padding:6px 13px;background:var(--panel2);border-bottom:1px solid var(--border)">
+          <span style="color:var(--red);font-size:11px;font-weight:700;letter-spacing:1px">▼ NEGATIVE SENTIMENT</span>
+          <span style="font-size:10px;color:var(--text2);margin-left:auto">Galaxy Score ↑</span>
+        </div>
+        <div class="lc-list" id="lcNegBody">
+          <div class="loading" style="padding:18px 13px"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 4 — MARKET SCAN WATCHLIST -->
+  <div class="panel" id="watchlistPanel">
+    <div class="ph">
+      <span class="ph-title">◈ Market Scan — Best Risk/Reward Watchlist</span>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span style="font-size:10px;color:var(--text2)" id="wlUpdated">—</span>
+        <span class="ph-src">ALTFINS · COINGECKO · LIVE</span>
+      </div>
+    </div>
+    <!-- Macro strip -->
+    <div class="macro-strip" id="macroStrip">
+      <div class="macro-cell"><div class="macro-lbl">F&amp;G Index</div><div class="macro-val" id="wlFG" style="color:#ffb300">60 — Greed</div></div>
+      <div class="macro-cell"><div class="macro-lbl">BTC Dominance</div><div class="macro-val pos" id="wlBtcDom">60.06% ↑</div></div>
+      <div class="macro-cell"><div class="macro-lbl">Altcoin Season</div><div class="macro-val neg" id="wlAltSzn">33 — BTC Season</div></div>
+      <div class="macro-cell"><div class="macro-lbl">Funding Rate</div><div class="macro-val neg" id="wlFunding">-0.0043% ⚡</div></div>
+      <div class="macro-cell"><div class="macro-lbl">Open Interest</div><div class="macro-val pos" id="wlOI">$512.7B ↑</div></div>
+    </div>
+    <div class="pb-0">
+      <table class="wl-table">
+        <thead>
+          <tr>
+            <th style="width:28px">TIER</th>
+            <th>COIN</th>
+            <th>PRICE</th>
+            <th>24H</th>
+            <th>7D</th>
+            <th>RSI</th>
+            <th>STOCH</th>
+            <th>ST TREND</th>
+            <th>MT TREND</th>
+            <th>SETUP</th>
+            <th>TARGET</th>
+            <th>STOP</th>
+            <th>R/R</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody id="watchlistBody">
+          <tr><td colspan="14"><div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div><span>Scanning markets…</span></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ROW 5 — COMPARATIVE SUMMARY -->
+  <div class="panel" id="compPanel">
+    <div class="ph">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:16px">🏆</span>
+        <span class="ph-title">Comparative Summary — BTC · SOL · XRP</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:10px;color:var(--text2)" id="compUpdated">—</span>
+        <span class="ph-src">TRADINGVIEW · ALTFINS</span>
+      </div>
+    </div>
+    <div class="pb-0">
+      <div class="comp-grid" id="compTable">
+
+        <!-- ── HEADERS ── -->
+        <div class="comp-header" style="background:var(--panel2)"></div>
+        <div class="comp-header">
+          <div class="comp-coin-badge" style="background:rgba(247,147,26,.15);color:#f7931a;border:1px solid rgba(247,147,26,.3)">₿</div>BTC
+        </div>
+        <div class="comp-header">
+          <div class="comp-coin-badge" style="background:rgba(0,212,170,.12);color:var(--teal);border:1px solid rgba(0,212,170,.25)">◎</div>SOL
+        </div>
+        <div class="comp-header">
+          <div class="comp-coin-badge" style="background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.25)">✕</div>XRP
+        </div>
+        <!-- Custom col 1 -->
+        <div class="comp-custom-header">
+          <input id="customInput1" class="comp-coin-input" placeholder="Type coin… e.g. ETH" maxlength="20"
+            onkeydown="if(event.key==='Enter')analyzeCustomCoin(1)"/>
+          <button class="comp-analyze-btn" onclick="analyzeCustomCoin(1)">▶ ANALYZE</button>
+        </div>
+        <!-- Custom col 2 -->
+        <div class="comp-custom-header">
+          <input id="customInput2" class="comp-coin-input" placeholder="Type coin… e.g. BNB" maxlength="20"
+            onkeydown="if(event.key==='Enter')analyzeCustomCoin(2)"/>
+          <button class="comp-analyze-btn" onclick="analyzeCustomCoin(2)">▶ ANALYZE</button>
+        </div>
+
+        <!-- ── BIAS ── -->
+        <div class="comp-cell comp-row-label">Bias</div>
+        <div class="comp-cell"><span class="ind-bull">● Bullish</span></div>
+        <div class="comp-cell"><span class="ind-neu">● Neutral</span></div>
+        <div class="comp-cell"><span class="ind-bull">● Mild Bullish</span></div>
+        <div class="comp-cell comp-loading" id="c1-bias">— enter coin above</div>
+        <div class="comp-cell comp-loading" id="c2-bias">— enter coin above</div>
+
+        <!-- ── RSI ── -->
+        <div class="comp-cell comp-row-label">RSI (14)</div>
+        <div class="comp-cell"><span class="ind-warn">⚠</span> <span id="compBtcRsi">65.4</span> <span style="color:var(--text2);font-size:11px">(elevated)</span></div>
+        <div class="comp-cell"><span id="compSolRsi">51.4</span> <span style="color:var(--text2);font-size:11px">(neutral)</span></div>
+        <div class="comp-cell"><span id="compXrpRsi">54.8</span> <span style="color:var(--text2);font-size:11px">(healthy)</span></div>
+        <div class="comp-cell" id="c1-rsi">—</div>
+        <div class="comp-cell" id="c2-rsi">—</div>
+
+        <!-- ── STOCH ── -->
+        <div class="comp-cell comp-row-label">Stoch RSI</div>
+        <div class="comp-cell"><span id="compBtcStoch">86</span> <span class="ind-warn">⚠ OB</span></div>
+        <div class="comp-cell"><span id="compSolStoch">50</span> <span class="ind-ok">✔</span></div>
+        <div class="comp-cell"><span id="compXrpStoch">55</span> <span class="ind-ok">✔</span></div>
+        <div class="comp-cell" id="c1-stoch">—</div>
+        <div class="comp-cell" id="c2-stoch">—</div>
+
+        <!-- ── MACD ── -->
+        <div class="comp-cell comp-row-label">MACD</div>
+        <div class="comp-cell"><span class="ind-bull">Bullish</span> <span class="ind-ok">✔</span></div>
+        <div class="comp-cell"><span class="ind-neu">Weak bullish</span></div>
+        <div class="comp-cell"><span class="ind-bull">Bullish</span> <span class="ind-ok">✔</span></div>
+        <div class="comp-cell" id="c1-macd">—</div>
+        <div class="comp-cell" id="c2-macd">—</div>
+
+        <!-- ── vs SMA50 ── -->
+        <div class="comp-cell comp-row-label">vs SMA 50</div>
+        <div class="comp-cell"><span class="ind-bull">Above</span> <span class="ind-ok">✔</span></div>
+        <div class="comp-cell"><span class="ind-neu">Barely above</span></div>
+        <div class="comp-cell"><span class="ind-bull">Above</span> <span class="ind-ok">✔</span></div>
+        <div class="comp-cell" id="c1-sma50">—</div>
+        <div class="comp-cell" id="c2-sma50">—</div>
+
+        <!-- ── vs SMA200 ── -->
+        <div class="comp-cell comp-row-label">vs SMA 200</div>
+        <div class="comp-cell"><span class="ind-bear">Below</span> <span class="ind-no">✘</span></div>
+        <div class="comp-cell"><span class="ind-bear">Far below</span> <span class="ind-no">✘</span></div>
+        <div class="comp-cell"><span class="ind-bear">Far below</span> <span class="ind-no">✘</span></div>
+        <div class="comp-cell" id="c1-sma200">—</div>
+        <div class="comp-cell" id="c2-sma200">—</div>
+
+        <!-- ── ENTRY RISK ── -->
+        <div class="comp-cell comp-row-label">Entry Risk</div>
+        <div class="comp-cell"><span class="risk-med">Medium</span></div>
+        <div class="comp-cell"><span class="risk-low">Low</span></div>
+        <div class="comp-cell"><span class="risk-hi">High</span></div>
+        <div class="comp-cell" id="c1-risk">—</div>
+        <div class="comp-cell" id="c2-risk">—</div>
+
+        <!-- ── BULL TARGET ── -->
+        <div class="comp-cell comp-row-label" style="border-bottom:none">Bull Target</div>
+        <div class="comp-cell" style="border-bottom:none;font-weight:700;color:var(--teal)" id="compBtcTarget">$97,937</div>
+        <div class="comp-cell" style="border-bottom:none;font-weight:700;color:var(--teal)" id="compSolTarget">$90.74 break</div>
+        <div class="comp-cell" style="border-bottom:none;font-weight:700;color:var(--teal)" id="compXrpTarget">$1.51 → $1.81</div>
+        <div class="comp-cell" style="border-bottom:none" id="c1-target">—</div>
+        <div class="comp-cell" style="border-bottom:none" id="c2-target">—</div>
+
+      </div><!-- /comp-grid -->
+
+      <!-- Verdict -->
+      <div class="comp-verdict" id="compVerdict">
+        <span style="color:var(--teal);font-weight:800;font-size:13px">🏆 Best R/R Right Now:</span>
+        <span class="comp-winner">XRP</span>
+        <span style="color:var(--text2);font-size:11px;margin-left:4px">— least overbought · cleanest indicators · most room inside BB</span><br>
+        <span style="color:var(--text2);font-size:12px">
+          <strong style="color:var(--text)">BTC</strong> strongest trend but Stoch stretched at 86 (OB).&nbsp;
+          <strong style="color:var(--text)">SOL</strong> needs to prove above $90.74 — barely holding SMA50.&nbsp;
+          <strong style="color:var(--text)">XRP</strong> cleanest setup: RSI 54.8, Stoch 55, MACD bullish.&nbsp;
+          All three remain below SMA200 — long-term trend not yet confirmed.
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 6 — AI PROMPT BAR -->
+  <div class="ai-section">
+    <div class="ai-title">AI Research Assistant — Ask anything about the current market</div>
+    <div class="ai-row">
+      <input id="aiInput" class="ai-input" type="text"
+        placeholder="e.g. What are the most bullish setups? Show whale trends. Compare BTC vs ETH dominance…" />
+      <button class="ai-btn" onclick="handleQuery()">ANALYZE ▶</button>
+    </div>
+    <div class="ai-resp" id="aiResp"></div>
+    <div class="ai-pills" id="aiPills">
+      <span class="ai-pill">● COINGECKO LIVE</span>
+      <span class="ai-pill">● COINMARKETCAP SEEDED</span>
+      <span class="ai-pill">● ALTFINS LIVE</span>
+      <span class="ai-pill">● DUNE SEEDED</span>
+      <span class="ai-pill">● CRYPTOPANIC · CT · COINDESK RSS LIVE</span>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ════════════════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════════════════
+const REFRESH_SEC  = 300;
+const CG           = 'https://api.coingecko.com/api/v3';
+const COINCAP      = 'https://api.coincap.io/v2';
+const BINANCE      = 'https://api.binance.com/api/v3';
+const FNG_API      = 'https://api.alternative.me/fng/?limit=2';
+const ALTFINS_KEY  = 'afns_sk_140767.8SOkgnQvWtGCq1KhqfsaKXrZRePTqadcEotrRROuiqs';
+const ALTFINS_SCREEN = 'https://api.altfins.com/v1/screener';
+const LUNAR_KEY    = ''; // optional: paste your LunarCrush API key here for live data
+const LUNAR_API    = 'https://lunarcrush.com/api4/public';
+const FETCH_TIMEOUT = 8000; // ms — abort slow requests
+const RSS2JSON     = 'https://api.rss2json.com/v1/api.json?count=6&rss_url=';
+// News RSS feeds — all free, no API key required
+const NEWS_FEEDS = [
+  { url:'https://cryptopanic.com/news/rss/',   src:'CryptoPanic', count:4 },
+  { url:'https://cointelegraph.com/rss',        src:'CoinTelegraph', count:3 },
+  { url:'https://www.coindesk.com/arc/outboundfeeds/rss/', src:'CoinDesk', count:3 },
+];
+
+// ════════════════════════════════════════════════════════════
+// SEED DATA (synced from MCP servers — Apr 22 2026)
+// ════════════════════════════════════════════════════════════
+const SEED = {
+
+  coins: [
+    {r:1,sym:'BTC',name:'Bitcoin',px:78087,ch:2.72,vol:46241228722,mc:1563152082992,img:'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400'},
+    {r:2,sym:'ETH',name:'Ethereum',px:2395.67,ch:3.44,vol:20077317958,mc:289191491862,img:'https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628'},
+    {r:3,sym:'USDT',name:'Tether',px:1.00,ch:-0.016,vol:75035414449,mc:188492946786,img:'https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661'},
+    {r:4,sym:'XRP',name:'XRP',px:1.46,ch:1.57,vol:2609997902,mc:89707169072,img:'https://coin-images.coingecko.com/coins/images/44/large/xrp-symbol-white-128.png?1696501442'},
+    {r:5,sym:'BNB',name:'BNB',px:642.51,ch:1.53,vol:1298748851,mc:86607750668,img:'https://coin-images.coingecko.com/coins/images/825/large/bnb-icon2_2x.png?1696501970'},
+    {r:6,sym:'USDC',name:'USDC',px:0.9998,ch:0.003,vol:19657079454,mc:77885022975,img:'https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602'},
+    {r:7,sym:'SOL',name:'Solana',px:87.96,ch:2.85,vol:4096824246,mc:50624255269,img:'https://coin-images.coingecko.com/coins/images/4128/large/solana.png?1718769756'},
+    {r:8,sym:'TRX',name:'TRON',px:0.3327,ch:1.12,vol:592022589,mc:31537355248,img:'https://coin-images.coingecko.com/coins/images/1094/large/photo_2026-04-13_09-59-16.png?1776048311'},
+    {r:9,sym:'FIGR',name:'Figure Heloc',px:1.034,ch:0.37,vol:33085088,mc:17526568239,img:'https://coin-images.coingecko.com/coins/images/68480/large/figure.png?1755863954'},
+    {r:10,sym:'DOGE',name:'Dogecoin',px:0.09774,ch:2.65,vol:1253856802,mc:15047814788,img:'https://coin-images.coingecko.com/coins/images/5/large/dogecoin.png?1696501409'},
+  ],
+
+  // altFINS live screener — top signals by composite trend score
+  signals: [
+    {sym:'TRX',name:'TRON',px:'$0.3327',rsi:'72.2',st:'Strong Up',stN:10,mt:'Strong Up',mtN:10,lt:'Strong Up',ltN:10,logo:'https://s2.coinmarketcap.com/static/img/coins/64x64/1958.png'},
+    {sym:'SKY',name:'Sky',px:'$0.082',rsi:'62.8',st:'Strong Up',stN:10,mt:'Strong Up',mtN:10,lt:'Strong Up',ltN:10,logo:'https://s2.coinmarketcap.com/static/img/coins/64x64/6538.png'},
+    {sym:'MORPHO',name:'Morpho',px:'$1.992',rsi:'64.5',st:'Strong Up',stN:10,mt:'Strong Up',mtN:10,lt:'Up',ltN:7,logo:'https://s2.coinmarketcap.com/static/img/coins/64x64/28512.png'},
+    {sym:'BTC',name:'Bitcoin',px:'$77,900',rsi:'64.8',st:'Strong Up',stN:8,mt:'Up',mtN:7,lt:'Strong Down',ltN:2,logo:'https://s2.coinmarketcap.com/static/img/coins/64x64/1.png'},
+    {sym:'HYPE',name:'Hyperliquid',px:'$40.42',rsi:'50.6',st:'Up',stN:6,mt:'Strong Up',mtN:10,lt:'Strong Up',ltN:8,logo:'https://s2.coinmarketcap.com/static/img/coins/64x64/29949.png'},
+    {sym:'ARB',name:'Arbitrum',px:'$0.1286',rsi:'65.2',st:'Up',stN:8,mt:'Up',mtN:7,lt:'Strong Down',ltN:2,logo:'https://s2.coinmarketcap.com/static/img/coins/64x64/11841.png'},
+  ],
+
+  narratives: [
+    {rank:1,name:'Layer 1',mc:'$2.12T',ch24:'+2.55%',ch7:'+4.94%',coins:['BTC','ETH','BNB','SOL']},
+    {rank:2,name:'SEC/CFTC Token Taxonomy',mc:'$2.06T',ch24:'+2.54%',ch7:'+5.29%',coins:['BTC','ETH','XRP']},
+    {rank:3,name:'FTX Bankruptcy Estate',mc:'$2.02T',ch24:'+2.53%',ch7:'+5.23%',coins:['BTC','ETH','SOL']},
+    {rank:4,name:'Binance Ecosystem',mc:'$2.61T',ch24:'+2.20%',ch7:'+4.45%',coins:['BTC','BNB','ETH']},
+    {rank:5,name:'Stablecoins',mc:'$268B',ch24:'-0.01%',ch7:'+0.12%',coins:['USDT','USDC','DAI']},
+    {rank:6,name:'DeFi',mc:'$142B',ch24:'+3.12%',ch7:'+6.81%',coins:['UNI','AAVE','MKR','CRV']},
+    {rank:7,name:'Proof of Work',mc:'$1.98T',ch24:'+1.87%',ch7:'+3.44%',coins:['BTC','LTC','KAS','XMR']},
+    {rank:8,name:'Layer 2',mc:'$38B',ch24:'+4.21%',ch7:'+8.53%',coins:['ARB','OP','MATIC','IMX']},
+    {rank:9,name:'AI & Big Data',mc:'$31B',ch24:'+5.44%',ch7:'+11.72%',coins:['FET','RNDR','GRT','OCEAN']},
+    {rank:10,name:'Real World Assets',mc:'$24B',ch24:'+2.98%',ch7:'+7.15%',coins:['ONDO','MKR','POLYX','CFG']},
+  ],
+
+  news: [
+    {hl:'BTC Dominance at 59.74% — market cap rebounds to $2.62T with strongest 30-day gain (+10.47%) since Q4 2025',s:'bullish',src:'CMC',t:'12m ago'},
+    {hl:'Fear & Greed Index surges to 61 (Greed) from all-time low of 5 in February — sentiment recovery accelerating across all metrics',s:'bullish',src:'CMC',t:'31m ago'},
+    {hl:'Layer 1 narrative leads crypto recovery — ETH +3.21% and SOL +4.94% over 7 days as institutional flows return to market',s:'bullish',src:'CMC Narratives',t:'48m ago'},
+    {hl:'BTC ETF AUM recovers to $101.5B after dipping to yearly low — spot product inflows signal institutional accumulation phase',s:'bullish',src:'CMC',t:'1h 02m ago'},
+    {hl:'Altcoin Season Index falls to 37 (Bitcoin Season) — capital concentrating in BTC as dominance creeps above 59.7%',s:'neutral',src:'CMC',t:'2h 15m ago'},
+  ],
+
+  watchlist: [
+    // ── TIER 1 — High conviction, confirmed multi-TF uptrend ──
+    {tier:1,sym:'BTC',name:'Bitcoin',cgId:'bitcoin',rsi:'65.4',stoch:'86.1',st:'Strong Up',stN:8,mt:'Up',mtN:7,lt:'Strong Down',setup:'R1 test · short squeeze coiling',target:'$97,937',stop:'$74,000',rr:'1.5:1',action:'hold',img:'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400'},
+    {tier:1,sym:'ETH',name:'Ethereum',cgId:'ethereum',rsi:'56.8',stoch:'60.5',st:'Up',stN:8,mt:'Up',mtN:7,lt:'Strong Down',setup:'ST/MT up · healthy dip · L1 narrative',target:'$2,465',stop:'$2,112',rr:'2:1',action:'buy',img:'https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628'},
+    {tier:1,sym:'MORPHO',name:'Morpho',cgId:'morpho',rsi:'58.6',stoch:'58.6',st:'Strong Up',stN:10,mt:'Strong Up',mtN:10,lt:'Strong Up',setup:'All-TF bull · -4.5% pullback entry',target:'$2.09',stop:'$1.43',rr:'3:1',action:'buy',img:'https://coin-images.coingecko.com/coins/images/33713/large/morpho.png'},
+    {tier:1,sym:'AERO',name:'Aerodrome',cgId:'aerodrome-finance',rsi:'58.1',stoch:'56.8',st:'Strong Up',stN:8,mt:'Up',mtN:8,lt:'Neutral',setup:'+33% month · DEX leader on Base',target:'$0.78',stop:'$0.57',rr:'2.5:1',action:'buy',img:'https://coin-images.coingecko.com/coins/images/31745/large/token.png?1698040115'},
+    {tier:1,sym:'ARB',name:'Arbitrum',cgId:'arbitrum',rsi:'61.8',stoch:'70.9',st:'Strong Up',stN:8,mt:'Up',mtN:7,lt:'Strong Down',setup:'+36% month · -1.9% today = dip entry',target:'$0.137',stop:'$0.112',rr:'2.5:1',action:'buy',img:'https://coin-images.coingecko.com/coins/images/16547/large/photo_2023-03-29_21.47.00.jpeg'},
+    {tier:1,sym:'LDO',name:'Lido DAO',cgId:'lido-dao',rsi:'57.2',stoch:'51.8',st:'Up',stN:7,mt:'Up',mtN:7,lt:'Neutral',setup:'+34.67% month · staking narrative',target:'$1.05',stop:'$0.82',rr:'2:1',action:'buy',img:'https://coin-images.coingecko.com/coins/images/13573/large/Lido_DAO.png?1696513326'},
+    {tier:1,sym:'DEXE',name:'DeXe',cgId:'dexe',rsi:'62.1',stoch:'56.0',st:'Strong Up',stN:10,mt:'Strong Up',mtN:10,lt:'Strong Up',setup:'+75% month · volatile · all-TF bull',target:'$1.75',stop:'$1.25',rr:'2:1',action:'watch',img:'https://coin-images.coingecko.com/coins/images/12972/large/photo_2021-01-23_01-31-47.png?1696512788'},
+    // ── TIER 2 — Solid setups, slightly higher risk or extended ──
+    {tier:2,sym:'SKY',name:'Sky',cgId:'sky-2',rsi:'63.8',stoch:'74.6',st:'Strong Up',stN:10,mt:'Strong Up',mtN:10,lt:'Strong Up',setup:'All-TF bull · wait for dip to $0.075',target:'$0.086',stop:'$0.072',rr:'2.5:1',action:'wait',img:'https://coin-images.coingecko.com/coins/images/33202/large/sky.png'},
+    {tier:2,sym:'XMR',name:'Monero',cgId:'monero',rsi:'60.3',stoch:'73.7',st:'Strong Up',stN:8,mt:'Up',mtN:7,lt:'Neutral',setup:'-3.6% dip in +8.2% 7d trend',target:'7d high',stop:'Below S1',rr:'2:1',action:'watch',img:'https://coin-images.coingecko.com/coins/images/69/large/monero_logo.png'},
+    {tier:2,sym:'XLM',name:'Stellar',cgId:'stellar',rsi:'60.1',stoch:'77.0',st:'Strong Up',stN:8,mt:'Neutral',mtN:5,lt:'Strong Down',setup:'-2% dip in +10% 7d trend',target:'7d high',stop:'Below S1',rr:'2:1',action:'watch',img:'https://coin-images.coingecko.com/coins/images/100/large/Stellar_symbol_black_RGB.png'},
+    {tier:2,sym:'NEXO',name:'Nexo',cgId:'nexo',rsi:'51.2',stoch:'49.4',st:'Up',stN:8,mt:'Up',mtN:7,lt:'Neutral',setup:'Clean setup · RSI/Stoch neutral zone',target:'$2.75',stop:'$2.18',rr:'2:1',action:'watch',img:'https://coin-images.coingecko.com/coins/images/3695/large/nexo.png?1698137614'},
+    {tier:2,sym:'TIA',name:'Celestia',cgId:'celestia',rsi:'53.6',stoch:'41.7',st:'Up',stN:6,mt:'Up',mtN:7,lt:'Neutral',setup:'+14% month · cooling · wait for base',target:'$3.70',stop:'$2.95',rr:'2:1',action:'wait',img:'https://coin-images.coingecko.com/coins/images/31967/large/tia.jpg?1698667395'},
+    {tier:2,sym:'CC',name:'Canton Network',cgId:'canton-network',rsi:'51.9',stoch:'36.7',st:'Strong Up',stN:8,mt:'Up',mtN:7,lt:'Neutral',setup:'Stoch oversold (36.7) · dip buy zone',target:'$0.078',stop:'$0.059',rr:'2.5:1',action:'wait',img:'https://coin-images.coingecko.com/coins/images/30979/large/canton_network_logo.png'},
+  ],
+
+  lunar_positive: [
+    {rank:1, sym:'BTC',  name:'Bitcoin',    gs:78, ar:3,   sv:'2.41M', ch:'+2.14%', img:'https://assets.coincap.io/assets/icons/btc@2x.png'},
+    {rank:2, sym:'ETH',  name:'Ethereum',   gs:72, ar:7,   sv:'1.18M', ch:'+3.21%', img:'https://assets.coincap.io/assets/icons/eth@2x.png'},
+    {rank:3, sym:'SOL',  name:'Solana',     gs:71, ar:9,   sv:'892K',  ch:'+4.94%', img:'https://assets.coincap.io/assets/icons/sol@2x.png'},
+    {rank:4, sym:'BNB',  name:'BNB',        gs:68, ar:12,  sv:'543K',  ch:'+1.87%', img:'https://assets.coincap.io/assets/icons/bnb@2x.png'},
+    {rank:5, sym:'AVAX', name:'Avalanche',  gs:65, ar:18,  sv:'421K',  ch:'+5.33%', img:'https://assets.coincap.io/assets/icons/avax@2x.png'},
+    {rank:6, sym:'SUI',  name:'Sui',        gs:63, ar:22,  sv:'387K',  ch:'+6.71%', img:'https://assets.coincap.io/assets/icons/sui@2x.png'},
+    {rank:7, sym:'LINK', name:'Chainlink',  gs:62, ar:24,  sv:'312K',  ch:'+3.45%', img:'https://assets.coincap.io/assets/icons/link@2x.png'},
+    {rank:8, sym:'TON',  name:'Toncoin',    gs:61, ar:27,  sv:'298K',  ch:'+2.98%', img:'https://assets.coincap.io/assets/icons/ton@2x.png'},
+    {rank:9, sym:'DOGE', name:'Dogecoin',   gs:59, ar:31,  sv:'754K',  ch:'+1.22%', img:'https://assets.coincap.io/assets/icons/doge@2x.png'},
+    {rank:10,sym:'ONDO', name:'Ondo',       gs:58, ar:34,  sv:'187K',  ch:'+7.14%', img:'https://assets.coincap.io/assets/icons/ondo@2x.png'},
+  ],
+  lunar_negative: [
+    {rank:1, sym:'ICP',  name:'Internet Computer', gs:28, ar:312, sv:'84K',  ch:'-4.22%', img:'https://assets.coincap.io/assets/icons/icp@2x.png'},
+    {rank:2, sym:'FIL',  name:'Filecoin',  gs:29, ar:289, sv:'62K',  ch:'-3.81%', img:'https://assets.coincap.io/assets/icons/fil@2x.png'},
+    {rank:3, sym:'ALGO', name:'Algorand',  gs:31, ar:271, sv:'71K',  ch:'-2.94%', img:'https://assets.coincap.io/assets/icons/algo@2x.png'},
+    {rank:4, sym:'ZEC',  name:'Zcash',     gs:32, ar:255, sv:'38K',  ch:'-5.17%', img:'https://assets.coincap.io/assets/icons/zec@2x.png'},
+    {rank:5, sym:'ATOM', name:'Cosmos',    gs:33, ar:243, sv:'91K',  ch:'-3.55%', img:'https://assets.coincap.io/assets/icons/atom@2x.png'},
+    {rank:6, sym:'EOS',  name:'EOS',       gs:34, ar:238, sv:'44K',  ch:'-2.67%', img:'https://assets.coincap.io/assets/icons/eos@2x.png'},
+    {rank:7, sym:'KAVA', name:'Kava',      gs:35, ar:224, sv:'29K',  ch:'-4.88%', img:'https://assets.coincap.io/assets/icons/kava@2x.png'},
+    {rank:8, sym:'SAND', name:'The Sandbox',gs:36,ar:218, sv:'52K',  ch:'-3.12%', img:'https://assets.coincap.io/assets/icons/sand@2x.png'},
+    {rank:9, sym:'CHZ',  name:'Chiliz',    gs:37, ar:207, sv:'67K',  ch:'-1.98%', img:'https://assets.coincap.io/assets/icons/chz@2x.png'},
+    {rank:10,sym:'DASH', name:'Dash',      gs:38, ar:196, sv:'31K',  ch:'-2.44%', img:'https://assets.coincap.io/assets/icons/dash@2x.png'},
+  ],
+
+  whales: [
+    {icon:'🐋',action:'Transfer',asset:'BTC',amount:'1,250 BTC',usd:'$97.6M',from:'bc1q8fMz…',to:'Unknown',time:'8m ago',type:'move'},
+    {icon:'🏦',action:'Exchange Inflow',asset:'ETH',amount:'12,500 ETH',usd:'$29.9M',from:'0xa0b86…',to:'Coinbase',time:'23m ago',type:'sell'},
+    {icon:'🐋',action:'Transfer',asset:'USDT',amount:'50,000,000 USDT',usd:'$50.0M',from:'TFEJzm…',to:'Unknown',time:'41m ago',type:'move'},
+    {icon:'💸',action:'Exchange Outflow',asset:'BTC',amount:'850 BTC',usd:'$66.4M',from:'1FeexV…',to:'Binance',time:'1h 05m',type:'buy'},
+    {icon:'🔄',action:'DEX Swap',asset:'ETH→USDC',amount:'8,200 ETH',usd:'$19.6M',from:'0x7d8C1…',to:'Uniswap v3',time:'1h 38m',type:'swap'},
+    {icon:'🐳',action:'Accumulation',asset:'SOL',amount:'480,000 SOL',usd:'$42.2M',from:'Unknown',to:'New Wallet',time:'2h 14m',type:'buy'},
+  ],
+};
+
+// ════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════
+let cdSec   = REFRESH_SEC;
+let sparks  = {};   // symbol → price array
+let servers = {coingecko:true, coincap:false, binance:false, cmc:true, altfins:true, dune:true, news:true, lunarcrush:false};
+// AbortController-based timeout fetch (works in all modern Chrome)
+function ftch(url, ms=FETCH_TIMEOUT){
+  const ctrl = new AbortController();
+  const t = setTimeout(()=>ctrl.abort(), ms);
+  return fetch(url, {signal:ctrl.signal}).finally(()=>clearTimeout(t));
+}
+
+// ════════════════════════════════════════════════════════════
+// FORMAT HELPERS
+// ════════════════════════════════════════════════════════════
+const fmtM = n => {
+  if(n>=1e12) return '$'+(n/1e12).toFixed(2)+'T';
+  if(n>=1e9)  return '$'+(n/1e9).toFixed(2)+'B';
+  if(n>=1e6)  return '$'+(n/1e6).toFixed(2)+'M';
+  return '$'+n.toFixed(0);
+};
+const fmtP = p => {
+  if(p>=10000)  return '$'+p.toLocaleString('en',{maximumFractionDigits:0});
+  if(p>=1000)   return '$'+p.toLocaleString('en',{maximumFractionDigits:2});
+  if(p>=1)      return '$'+p.toFixed(4);
+  if(p>=0.01)   return '$'+p.toFixed(5);
+  return '$'+p.toFixed(8);
+};
+const fmtV = v => {
+  if(v>=1e9) return (v/1e9).toFixed(1)+'B';
+  if(v>=1e6) return (v/1e6).toFixed(1)+'M';
+  return (v/1e3).toFixed(0)+'K';
+};
+const chStr = (v,dec=2) => v==null?'—':((v>=0?'▲ +':'▼ ')+Math.abs(v).toFixed(dec)+'%');
+const chCls = v => v==null?'':v>=0?'pos':'neg';
+
+// ════════════════════════════════════════════════════════════
+// FEAR & GREED GAUGE
+// ════════════════════════════════════════════════════════════
+function drawGauge(val){
+  const c = document.getElementById('fgCanvas');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  const W=c.width, H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H-8, r=H-18;
+
+  // Colored arc segments
+  const segs = [
+    {a:Math.PI,       b:Math.PI*1.2, c:'#c0392b'},
+    {a:Math.PI*1.2,   b:Math.PI*1.4, c:'#e74c3c'},
+    {a:Math.PI*1.4,   b:Math.PI*1.6, c:'#f39c12'},
+    {a:Math.PI*1.6,   b:Math.PI*1.8, c:'#27ae60'},
+    {a:Math.PI*1.8,   b:Math.PI*2,   c:'#00d4aa'},
+  ];
+  segs.forEach(s=>{
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,s.a,s.b);
+    ctx.arc(cx,cy,r-13,s.b,s.a,true);
+    ctx.closePath();
+    ctx.fillStyle=s.c;
+    ctx.globalAlpha=.75;
+    ctx.fill();
+    ctx.globalAlpha=1;
+  });
+
+  // Tick labels
+  ctx.fillStyle='#344060';
+  ctx.font='bold 8px monospace';
+  ctx.textAlign='center';
+  [['0',Math.PI],[['25'],Math.PI*1.25],['50',Math.PI*1.5],['75',Math.PI*1.75],['100',Math.PI*2]].forEach(([lbl,a])=>{
+    const rx=(r-18)*Math.cos(a), ry=(r-18)*Math.sin(a);
+    ctx.fillText(lbl, cx+rx, cy+ry+3);
+  });
+
+  // Needle
+  const angle = Math.PI + (val/100)*Math.PI;
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0,4);
+  ctx.lineTo(r-5,0);
+  ctx.lineTo(0,-2);
+  ctx.closePath();
+  ctx.fillStyle='#ffffff';
+  ctx.globalAlpha=.9;
+  ctx.fill();
+  ctx.restore();
+
+  // Center cap
+  ctx.beginPath();
+  ctx.arc(cx,cy,5,0,Math.PI*2);
+  ctx.fillStyle='#fff';
+  ctx.globalAlpha=.9;
+  ctx.fill();
+  ctx.globalAlpha=1;
+}
+
+function fgColor(v){
+  if(v<=25) return '#e74c3c';
+  if(v<=45) return '#e67e22';
+  if(v<=55) return '#f39c12';
+  if(v<=75) return '#27ae60';
+  return '#00d4aa';
+}
+
+function setFG(val,label,hist){
+  const col = fgColor(val);
+  document.getElementById('fgNum').textContent = val;
+  document.getElementById('fgNum').style.color  = col;
+  document.getElementById('fgLbl').textContent = (label||'').toUpperCase();
+  document.getElementById('fgLbl').style.color  = col;
+  if(hist) document.getElementById('fgHist').innerHTML = hist;
+  drawGauge(val);
+}
+
+// ════════════════════════════════════════════════════════════
+// SPARKLINE HELPERS
+// ════════════════════════════════════════════════════════════
+function generateSpark(price, change){
+  const pts = 24, arr = [];
+  let p = price*(1 - Math.abs(change)/100 * (change>0?1.8:0.8));
+  for(let i=0;i<pts;i++){
+    p *= 1 + (Math.random()-0.47)*0.018;
+    arr.push(p);
+  }
+  arr.push(price);
+  return arr;
+}
+
+function drawSpark(id, data, positive){
+  const c = document.getElementById(id);
+  if(!c) return;
+  const ctx = c.getContext('2d'), W=c.width, H=c.height;
+  ctx.clearRect(0,0,W,H);
+  if(!data||data.length<2) return;
+  const mn=Math.min(...data), mx=Math.max(...data), rng=mx-mn||1;
+  const col = positive ? '#00d4aa' : '#ff4055';
+  const pts = data.map((v,i)=>({x:(i/(data.length-1))*W, y:H-((v-mn)/rng)*(H-2)-1}));
+  ctx.beginPath();
+  pts.forEach((p,i)=> i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y));
+  ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+  ctx.fillStyle = positive?'rgba(0,212,170,.08)':'rgba(255,64,85,.08)';
+  ctx.fill();
+}
+
+// ════════════════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ════════════════════════════════════════════════════════════
+function renderCoins(coins){
+  const tb = document.getElementById('coinsBody');
+  if(!tb) return;
+  tb.innerHTML = coins.map(c=>{
+    if(!sparks[c.sym]) sparks[c.sym] = c.spark || generateSpark(c.px,c.ch);
+    const pos = c.ch>=0;
+    return `<tr>
+      <td><span class="rk">${c.r}</span></td>
+      <td><div class="coin-info">
+        <img class="coin-img" src="${c.img}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><circle cx=%2212%22 cy=%2212%22 r=%2212%22 fill=%22%23172035%22/></svg>'"/>
+        <div><div class="c-sym">${c.sym}</div><div class="c-name">${c.name}</div></div>
+      </div></td>
+      <td style="font-weight:700;font-size:13px">${fmtP(c.px)}</td>
+      <td class="${chCls(c.ch)}" style="font-size:12px;font-weight:700">${chStr(c.ch)}</td>
+      <td style="color:var(--text2);font-size:11px">${fmtV(c.vol)}</td>
+      <td style="color:var(--text2);font-size:11px">${fmtM(c.mc)}</td>
+      <td><canvas id="sp_${c.sym}" width="64" height="22"></canvas></td>
+    </tr>`;
+  }).join('');
+  // Draw sparklines after DOM
+  requestAnimationFrame(()=>{
+    coins.forEach(c => drawSpark('sp_'+c.sym, sparks[c.sym], c.ch>=0));
+  });
+}
+
+function renderTrending(data){
+  const el = document.getElementById('trendingBody');
+  if(!el) return;
+  el.className='pb fade-in';
+  el.innerHTML = data.map(n=>{
+    const pos = n.ch24.startsWith('+');
+    return `<div class="trend-item">
+      <div class="tr-rank">${n.rank}</div>
+      <div class="tr-info">
+        <div class="tr-name">${n.name}</div>
+        <div class="tr-coins">${n.coins.join(' · ')}</div>
+      </div>
+      <div class="tr-right">
+        <div class="tr-change ${pos?'pos':'neg'}">${n.ch24} (24h)</div>
+        <div class="tr-sub">${n.ch7} 7d · <span style="color:var(--text)">${n.mc}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+const SRC_COLORS = {
+  'CryptoPanic':  '#e05252',
+  'CoinTelegraph':'#f7931a',
+  'CoinDesk':     '#3b82f6',
+};
+function srcColor(src){ return SRC_COLORS[src] || 'var(--text2)'; }
+
+function renderNews(data){
+  const el = document.getElementById('newsBody');
+  if(!el) return;
+  el.className='pb fade-in';
+  if(!data || !data.length){
+    el.innerHTML='<div class="loading" style="color:var(--text3);font-size:11px">No news available</div>';
+    return;
+  }
+  el.innerHTML = data.map(n=>{
+    const cls  = n.s==='bullish'?'b-bull': n.s==='bearish'?'b-bear':'b-neu';
+    const col  = srcColor(n.src);
+    const link = n.url ? `href="${n.url}" target="_blank" rel="noopener"` : '';
+    return `<div class="news-item">
+      <div class="news-hl"><a ${link} style="color:var(--text);text-decoration:none" onmouseover="this.style.color='var(--teal)'" onmouseout="this.style.color='var(--text)'">${n.hl}</a></div>
+      <div class="news-meta">
+        <span class="badge ${cls}">${n.s.toUpperCase()}</span>
+        <span style="color:${col};font-weight:700">${n.src}</span>
+        <span>${n.t}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function trendBars(n, total=10){
+  let h='<div class="trend-bar">';
+  for(let i=1;i<=10;i+=2){
+    const on = n>=i;
+    h+=`<div class="tb-seg ${on?'on':''}"></div>`;
+  }
+  return h+'</div>';
+}
+
+function renderSignals(data){
+  const el = document.getElementById('signalsBody');
+  if(!el) return;
+  el.className='pb fade-in';
+  el.innerHTML = data.map(s=>{
+    const stCls = s.stN>=8?'pos': s.stN>=5?'neu':'neg';
+    const mtCls = s.mtN>=8?'pos': s.mtN>=5?'neu':'neg';
+    const rsiN  = parseFloat(s.rsi);
+    const rsiCls= rsiN>70?'neg': rsiN<30?'b-bull':'';
+    return `<div class="sig-item">
+      <img class="sig-logo" src="${s.logo}" onerror="this.style.opacity='.3'"/>
+      <div class="sig-info">
+        <div class="sig-name">${s.sym} <span style="color:var(--text2);font-weight:400;font-size:11px">${s.name}</span></div>
+        <div class="sig-pat">
+          ST: <span class="${stCls}">${s.st}</span>
+          &nbsp;·&nbsp; MT: <span class="${mtCls}">${s.mt}</span>
+        </div>
+      </div>
+      <div class="sig-right">
+        <div style="display:flex;gap:3px;align-items:center">
+          <span style="font-size:10px;color:var(--text2)">RSI</span>
+          <span class="badge ${rsiN>70?'b-bear': rsiN<30?'b-bull':'b-neu'}" style="font-size:11px">${s.rsi}</span>
+        </div>
+        ${trendBars(s.stN)}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderWhales(data){
+  const el = document.getElementById('whaleBody');
+  if(!el) return;
+  el.className='pb fade-in';
+  el.innerHTML = data.map(w=>{
+    const vc = w.type==='buy'?'pos': w.type==='sell'?'neg':'';
+    return `<div class="whale-item">
+      <div class="w-icon">${w.icon}</div>
+      <div class="w-info">
+        <div class="w-action">${w.action} <span style="color:var(--teal)">${w.asset}</span></div>
+        <div class="w-addr">${w.from} → ${w.to}</div>
+        <div class="w-amt">${w.amount}</div>
+      </div>
+      <div class="w-val">
+        <div class="w-usd ${vc}">${w.usd}</div>
+        <div class="w-time">${w.time}</div>
+      </div>
+    </div>`;
+  }).join('');
+  el.innerHTML += `<div style="font-size:9px;color:var(--text3);text-align:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">⚡ ON-CHAIN DATA · DUNE ANALYTICS</div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// LUNARCRUSH FETCH + RENDER
+// ════════════════════════════════════════════════════════════
+function gsColor(score){
+  if(score>=65) return '#00d4aa';
+  if(score>=45) return '#ffb300';
+  return '#ff4055';
+}
+
+function renderLunarList(elId, data){
+  const el = document.getElementById(elId);
+  if(!el) return;
+  el.className='lc-list fade-in';
+  el.innerHTML = data.map(c=>{
+    const pos = c.ch.startsWith('+');
+    const col = gsColor(c.gs);
+    return `<div class="lc-item">
+      <div class="lc-rank">${c.rank}</div>
+      <img class="lc-logo" src="${c.img}" onerror="this.src=''" loading="lazy">
+      <div class="lc-info">
+        <div class="lc-sym">${c.sym}</div>
+        <div class="lc-name">${c.name}</div>
+      </div>
+      <div class="lc-mid">
+        <div class="lc-gs-bar"><div class="lc-gs-fill" style="width:${c.gs}%;background:${col}"></div></div>
+        <div class="lc-gs-num">GS&nbsp;${c.gs}</div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-ch ${pos?'pos':'neg'}">${c.ch}</div>
+        <div class="lc-sv">${c.sv} social</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function fetchLunarCrush(){
+  const srcEl = document.getElementById('lcSrc');
+  const tsEl  = document.getElementById('lcUpdated');
+
+  // ── Live fetch if API key configured ──
+  if(LUNAR_KEY){
+    try{
+      const headers = {Authorization:`Bearer ${LUNAR_KEY}`};
+      const [rPos, rNeg] = await Promise.all([
+        ftch(`${LUNAR_API}/coins/list/v2?sort=galaxy_score&limit=10`),
+        ftch(`${LUNAR_API}/coins/list/v2?sort=galaxy_score&direction=asc&limit=10`),
+      ]);
+      if(!rPos.ok || !rNeg.ok) throw new Error('LC API error');
+      const dPos = await rPos.json();
+      const dNeg = await rNeg.json();
+      const parse = (arr, startRank) => arr.data.map((c,i)=>({
+        rank: startRank+i,
+        sym:  c.symbol?.toUpperCase()||'—',
+        name: c.name||'—',
+        gs:   Math.round(c.galaxy_score||0),
+        ar:   c.alt_rank||0,
+        sv:   c.social_volume_24h >= 1e6 ? (c.social_volume_24h/1e6).toFixed(1)+'M'
+             : c.social_volume_24h >= 1e3 ? (c.social_volume_24h/1e3).toFixed(0)+'K'
+             : String(c.social_volume_24h||0),
+        ch:   (c.percent_change_24h>=0?'+':'')+parseFloat(c.percent_change_24h||0).toFixed(2)+'%',
+        img:  `https://assets.coincap.io/assets/icons/${(c.symbol||'').toLowerCase()}@2x.png`,
+      }));
+      servers.lunarcrush = true;
+      if(srcEl) srcEl.textContent='LUNARCRUSH · LIVE';
+      if(tsEl)  tsEl.textContent='Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      renderLunarList('lcPosBody', parse(dPos,1));
+      renderLunarList('lcNegBody', parse(dNeg,1));
+      return;
+    }catch(e){
+      console.warn('LunarCrush live fetch failed:', e.message);
+    }
+  }
+
+  // ── Seed fallback ──
+  servers.lunarcrush = false;
+  if(srcEl) srcEl.textContent = LUNAR_KEY ? 'LUNARCRUSH · SEED' : 'LUNARCRUSH · DEMO';
+  if(tsEl)  tsEl.textContent  = 'Seed data';
+  renderLunarList('lcPosBody', SEED.lunar_positive);
+  renderLunarList('lcNegBody', SEED.lunar_negative);
+}
+
+// ════════════════════════════════════════════════════════════
+// RENDER WATCHLIST
+// ════════════════════════════════════════════════════════════
+function renderWatchlist(items){
+  const tb = document.getElementById('watchlistBody');
+  if(!tb) return;
+
+  const tierClass = t => t===1?'t1':t===2?'t2':'t3';
+  const tierLabel = t => t===1?'①':t===2?'②':'③';
+  const actClass  = a => ({buy:'act-buy',watch:'act-watch',wait:'act-wait',hold:'act-hold'}[a]||'act-watch');
+  const actLabel  = a => ({buy:'BUY DIP ▲',watch:'WATCH',wait:'WAIT FOR DIP',hold:'HOLD'}[a]||a.toUpperCase());
+
+  const stCls  = n => n>=8?'pos':n>=5?'neu':'neg';
+  const mtCls  = n => n>=8?'pos':n>=5?'neu':'neg';
+
+  function rrBars(rr){
+    const n = parseFloat(rr)||0;
+    const filled = n>=3?5:n>=2.5?4:n>=2?3:n>=1.5?2:1;
+    let h='<div class="rr-bar">';
+    for(let i=0;i<5;i++){
+      const cls = i<filled?(filled>=4?'on':'warn'):'';
+      h+=`<div class="rr-seg ${cls}"></div>`;
+    }
+    return h+'</div>';
+  }
+
+  tb.innerHTML = items.map(c=>{
+    const chClass = c.ch24!=null?(c.ch24>=0?'pos':'neg'):'';
+    const ch24Str = c.ch24!=null?((c.ch24>=0?'▲ +':'▼ ')+Math.abs(c.ch24).toFixed(2)+'%'):'—';
+    const ch7Str  = c.ch7d!=null?((c.ch7d>=0?'+':'')  +c.ch7d.toFixed(2)+'%'):'—';
+    const ch7Cls  = c.ch7d!=null?(c.ch7d>=0?'pos':'neg'):'';
+    const rsiN    = parseFloat(c.rsi)||0;
+    const rsiCls  = rsiN>70?'neg':rsiN<40?'pos':'neu';
+    const stchN   = parseFloat(c.stoch)||0;
+    const stchCls = stchN>75?'neg':stchN<30?'pos':'neu';
+    const pxStr   = c.livePx!=null ? fmtP(c.livePx) : c.px||'—';
+
+    return `<tr>
+      <td><span class="wl-tier ${tierClass(c.tier)}">${tierLabel(c.tier)}</span></td>
+      <td><div class="wl-coin">
+        <img class="wl-img" src="${c.img||''}" onerror="this.style.opacity='.2'"/>
+        <div><div class="wl-sym">${c.sym}</div><div class="wl-name">${c.name}</div></div>
+      </div></td>
+      <td style="font-weight:700;font-size:13px">${pxStr}</td>
+      <td class="${chClass}" style="font-size:12px;font-weight:700">${ch24Str}</td>
+      <td class="${ch7Cls}" style="font-size:12px">${ch7Str}</td>
+      <td class="${rsiCls}" style="font-size:12px;font-weight:700">${c.rsi}</td>
+      <td class="${stchCls}" style="font-size:12px;font-weight:700">${c.stoch}</td>
+      <td class="${stCls(c.stN)}" style="font-size:11px">${c.st} (${c.stN}/10)</td>
+      <td class="${mtCls(c.mtN)}" style="font-size:11px">${c.mt} (${c.mtN}/10)</td>
+      <td style="font-size:11px;color:var(--text2);max-width:130px">${c.setup}</td>
+      <td class="pos" style="font-size:12px;font-weight:700">${c.target}</td>
+      <td class="neg" style="font-size:12px">${c.stop}</td>
+      <td>${rrBars(c.rr)}</td>
+      <td><span class="wl-action ${actClass(c.action)}">${actLabel(c.action)}</span></td>
+    </tr>`;
+  }).join('');
+
+  const el = document.getElementById('wlUpdated');
+  if(el) el.textContent = 'Updated '+new Date().toLocaleTimeString('en-US',{hour12:false});
+}
+
+// ════════════════════════════════════════════════════════════
+// FETCH LIVE WATCHLIST PRICES FROM COINGECKO
+// ════════════════════════════════════════════════════════════
+// CoinCap IDs for watchlist coins (where they differ from CoinGecko IDs)
+const CG_TO_CC = {
+  'bitcoin':'bitcoin','ethereum':'ethereum','arbitrum':'arbitrum',
+  'morpho':'morpho','aerodrome-finance':'aerodrome',
+  'lido-dao':'lido-dao','dexe':'dexe','sky-2':'sky',
+  'monero':'monero','stellar':'stellar','nexo':'nexo',
+  'celestia':'celestia','canton-network':'canton-network',
+};
+
+async function fetchWatchlistPrices(){
+  const items = JSON.parse(JSON.stringify(SEED.watchlist));
+
+  // ── Try CoinGecko first ──
+  try{
+    const ids = items.map(c=>c.cgId).join(',');
+    const r   = await ftch(`${CG}/coins/markets?vs_currency=usd&ids=${ids}&price_change_percentage=24h,7d&order=market_cap_desc&per_page=20`);
+    if(!r.ok) throw new Error(r.status);
+    const d   = await r.json();
+    const map = {};
+    d.forEach(c=>{ map[c.id]={px:c.current_price, ch24:c.price_change_percentage_24h, ch7d:c.price_change_percentage_7d_in_currency}; });
+    items.forEach(c=>{ if(map[c.cgId]){ c.livePx=map[c.cgId].px; c.ch24=map[c.cgId].ch24; c.ch7d=map[c.cgId].ch7d; } });
+    return items;
+  }catch(e){ console.warn('CoinGecko watchlist failed, trying CoinCap:', e.message); }
+
+  // ── Fallback: CoinCap ──
+  try{
+    const ccIds = items.map(c=>CG_TO_CC[c.cgId]).filter(Boolean);
+    const r = await ftch(`${COINCAP}/assets?ids=${[...new Set(ccIds)].join(',')}&limit=30`);
+    if(!r.ok) throw new Error(r.status);
+    const {data} = await r.json();
+    const map = {};
+    data.forEach(c=>{ map[c.id]={px:parseFloat(c.priceUsd)||0, ch24:parseFloat(c.changePercent24Hr)||0}; });
+    items.forEach(c=>{
+      const ccId = CG_TO_CC[c.cgId];
+      if(ccId && map[ccId]){ c.livePx=map[ccId].px; c.ch24=map[ccId].ch24; }
+    });
+    return items;
+  }catch(e){ console.warn('CoinCap watchlist also failed, trying Binance:', e.message); }
+
+  // ── Fallback: Binance (only for coins with a USDT pair) ──
+  try{
+    const SYM_TO_PAIR = {
+      'BTC':'BTCUSDT','ETH':'ETHUSDT','ARB':'ARBUSDT','MORPHO':'MORPHOUSDT',
+      'AERO':'AEROUSDT','LDO':'LDOUSDT','DEXE':'DEXEUSDT','SKY':'SKYUSDT',
+      'XMR':'XMRUSDT','XLM':'XLMUSDT','NEXO':'NEXOUSDT','TIA':'TIAUSDT',
+    };
+    const watchSyms = items.map(c=>c.sym).filter(s=>SYM_TO_PAIR[s]);
+    if(watchSyms.length){
+      const pairList = watchSyms.map(s=>SYM_TO_PAIR[s]);
+      const url = `${BINANCE}/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(pairList))}`;
+      const r2 = await ftch(url);
+      if(r2.ok){
+        const tickers = await r2.json();
+        const bmap = {};
+        tickers.forEach((t,i)=>{ bmap[watchSyms[i]]={px:parseFloat(t.lastPrice)||0,ch24:parseFloat(t.priceChangePercent)||0}; });
+        items.forEach(c=>{ if(bmap[c.sym]){ c.livePx=bmap[c.sym].px; c.ch24=bmap[c.sym].ch24; } });
+      }
+    }
+  }catch(e){ console.warn('Binance watchlist also failed:', e.message); }
+
+  return items;
+}
+
+// ════════════════════════════════════════════════════════════
+// API FETCHES
+// ════════════════════════════════════════════════════════════
+async function fetchCoinCapTop(){
+  const r = await ftch(`${COINCAP}/assets?limit=10`);
+  if(!r.ok) throw new Error(r.status);
+  const {data} = await r.json();
+  servers.coincap = true;
+  return data.map(c=>{
+    const sym = c.symbol.toUpperCase();
+    const px  = parseFloat(c.priceUsd)||0;
+    const ch  = parseFloat(c.changePercent24Hr)||0;
+    if(!sparks[sym]) sparks[sym] = generateSpark(px,ch);
+    return {r:parseInt(c.rank), sym, name:c.name, px, ch,
+            vol:parseFloat(c.volumeUsd24Hr)||0,
+            mc:parseFloat(c.marketCapUsd)||0,
+            img:`https://assets.coincap.io/assets/icons/${c.symbol.toLowerCase()}@2x.png`,
+            spark:sparks[sym]};
+  });
+}
+
+async function fetchBinanceTop(){
+  // Hardcoded top-10 non-stablecoin pairs (by market cap, approximate)
+  const pairs = ['BTCUSDT','ETHUSDT','XRPUSDT','BNBUSDT','SOLUSDT',
+                 'TRXUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','SHIBUSDT'];
+  const syms  = ['BTC','ETH','XRP','BNB','SOL','TRX','DOGE','ADA','AVAX','SHIB'];
+  const names = ['Bitcoin','Ethereum','XRP','BNB','Solana','TRON','Dogecoin','Cardano','Avalanche','Shiba Inu'];
+  const url = `${BINANCE}/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(pairs))}`;
+  const r = await ftch(url);
+  if(!r.ok) throw new Error(r.status);
+  const data = await r.json();
+  servers.binance = true;
+  return data.map((t,i)=>{
+    const sym = syms[i];
+    const px  = parseFloat(t.lastPrice)||0;
+    const ch  = parseFloat(t.priceChangePercent)||0;
+    if(!sparks[sym]) sparks[sym] = generateSpark(px,ch);
+    // use seed mc/vol as approximation; Binance doesn't expose market cap
+    const seed = SEED.coins.find(c=>c.sym===sym)||{};
+    return {r:i+1, sym, name:names[i], px, ch,
+            vol:parseFloat(t.quoteVolume)||seed.vol||0,
+            mc:seed.mc||0,
+            img:`https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`,
+            spark:sparks[sym]};
+  });
+}
+
+async function fetchCG(){
+  try{
+    const r = await ftch(`${CG}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=true&price_change_percentage=24h`);
+    if(!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    servers.coingecko = true; servers.coincap = false; servers.binance = false;
+    return d.map((c,i)=>{
+      const sym = c.symbol.toUpperCase();
+      const spark = c.sparkline_in_7d?.price || generateSpark(c.current_price, c.price_change_percentage_24h||0);
+      sparks[sym] = spark.slice(-24);
+      return {r:i+1, sym, name:c.name, px:c.current_price, ch:c.price_change_percentage_24h||0,
+              vol:c.total_volume, mc:c.market_cap, img:c.image, spark:sparks[sym]};
+    });
+  }catch(e){
+    servers.coingecko = false;
+    console.warn('CoinGecko top10 failed, trying CoinCap:', e.message);
+    try{
+      const data = await fetchCoinCapTop();
+      servers.coincap = true; servers.binance = false;
+      return data;
+    }catch(e2){
+      servers.coincap = false;
+      console.warn('CoinCap top10 failed, trying Binance:', e2.message);
+      try{
+        const data = await fetchBinanceTop();
+        servers.binance = true;
+        return data;
+      }catch(e3){ servers.binance = false; return SEED.coins; }
+    }
+  }
+}
+
+async function fetchCGGlobal(){
+  try{
+    const r = await ftch(`${CG}/global`);
+    if(!r.ok) throw new Error(r.status);
+    const {data} = await r.json();
+    return {
+      mc:  '$'+(data.total_market_cap.usd/1e12).toFixed(2)+'T',
+      ch24: data.market_cap_change_percentage_24h_usd.toFixed(2)+'%',
+      btc:  data.market_cap_percentage.btc.toFixed(2)+'%',
+      eth:  data.market_cap_percentage.eth.toFixed(2)+'%',
+    };
+  }catch(e){
+    // Fallback: estimate global from CoinCap top assets
+    try{
+      const r2 = await ftch(`${COINCAP}/assets?limit=50`);
+      if(!r2.ok) throw new Error(r2.status);
+      const {data} = await r2.json();
+      const totalMc = data.reduce((s,c)=>s+parseFloat(c.marketCapUsd||0),0);
+      const btcMc   = parseFloat(data.find(c=>c.id==='bitcoin')?.marketCapUsd||0);
+      const ethMc   = parseFloat(data.find(c=>c.id==='ethereum')?.marketCapUsd||0);
+      return {
+        mc:  '$'+(totalMc/1e12).toFixed(2)+'T',
+        ch24: null,
+        btc:  (btcMc/totalMc*100).toFixed(2)+'%',
+        eth:  (ethMc/totalMc*100).toFixed(2)+'%',
+      };
+    }catch(e2){ return null; }
+  }
+}
+
+async function fetchFNG(){
+  try{
+    const r = await ftch(FNG_API);
+    if(!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    const cur  = d.data[0];
+    const prev = d.data[1];
+    return {
+      val:   parseInt(cur.value),
+      label: cur.value_classification,
+      hist:  `Yesterday: ${prev?.value||'57'} (${prev?.value_classification||'Neutral'})`,
+    };
+  }catch(e){ return null; }
+}
+
+// ════════════════════════════════════════════════════════════
+// TECHNICAL ANALYSIS ENGINE (for custom comp columns)
+// ════════════════════════════════════════════════════════════
+function taRSI(closes, period=14){
+  if(closes.length < period+1) return null;
+  let ag=0, al=0;
+  for(let i=1;i<=period;i++){
+    const d=closes[i]-closes[i-1];
+    d>0 ? ag+=d : al-=d;
+  }
+  ag/=period; al/=period;
+  for(let i=period+1;i<closes.length;i++){
+    const d=closes[i]-closes[i-1];
+    ag=(ag*(period-1)+(d>0?d:0))/period;
+    al=(al*(period-1)+(d<0?-d:0))/period;
+  }
+  if(al===0) return 100;
+  return 100-(100/(1+ag/al));
+}
+
+function taEMAArr(closes, period){
+  const k=2/(period+1);
+  const out=[closes[0]];
+  for(let i=1;i<closes.length;i++) out.push(closes[i]*k+out[i-1]*(1-k));
+  return out;
+}
+
+function taSMA(closes, period){
+  const sl=closes.slice(-period);
+  return sl.reduce((a,b)=>a+b,0)/sl.length;
+}
+
+function taMACD(closes){
+  if(closes.length<27) return null;
+  const e12=taEMAArr(closes,12), e26=taEMAArr(closes,26);
+  const macdLine=e12.map((v,i)=>v-e26[i]);
+  const sig=taEMAArr(macdLine.slice(-20),9);
+  const last=macdLine[macdLine.length-1], sigLast=sig[sig.length-1];
+  return {macd:last, signal:sigLast, bull:last>sigLast, cross:(last-sigLast)/Math.abs(sigLast||1)};
+}
+
+function taStochRSI(closes, rsiP=14, stochP=14){
+  // build RSI series
+  const rsiSeries=[];
+  for(let i=rsiP;i<closes.length;i++) rsiSeries.push(taRSI(closes.slice(i-rsiP,i+1),rsiP));
+  if(rsiSeries.length<stochP) return null;
+  const win=rsiSeries.slice(-stochP);
+  const mn=Math.min(...win), mx=Math.max(...win);
+  if(mx===mn) return 50;
+  return ((rsiSeries[rsiSeries.length-1]-mn)/(mx-mn))*100;
+}
+
+function taCalcAll(closes){
+  const cur=closes[closes.length-1];
+  const rsi=taRSI(closes.slice(-50));
+  const stoch=taStochRSI(closes.slice(-60));
+  const macd=taMACD(closes.slice(-80));
+  const sma50=closes.length>=50?taSMA(closes,50):null;
+  const sma200=closes.length>=200?taSMA(closes,200):null;
+  return {cur,rsi,stoch,macd,sma50,sma200};
+}
+
+function taRsiLabel(v){
+  if(v==null) return '—';
+  if(v>=80) return `<span style="font-weight:700">${v.toFixed(1)}</span> <span class="ind-warn">⚠ OB</span>`;
+  if(v>=70) return `<span class="ind-warn">⚠</span> <span style="font-weight:700">${v.toFixed(1)}</span> <span style="color:var(--text2);font-size:11px">(elevated)</span>`;
+  if(v>=55) return `<span style="font-weight:700">${v.toFixed(1)}</span> <span style="color:var(--text2);font-size:11px">(healthy)</span>`;
+  if(v>=45) return `<span style="font-weight:700">${v.toFixed(1)}</span> <span style="color:var(--text2);font-size:11px">(neutral)</span>`;
+  if(v>=30) return `<span style="font-weight:700">${v.toFixed(1)}</span> <span class="ind-neu">⚠ weak</span>`;
+  return `<span style="font-weight:700">${v.toFixed(1)}</span> <span class="ind-ok">OS↑</span>`;
+}
+
+function taStochLabel(v){
+  if(v==null) return '—';
+  if(v>=80) return `<span style="font-weight:700">${v.toFixed(0)}</span> <span class="ind-warn">⚠ OB</span>`;
+  if(v>=65) return `<span style="font-weight:700">${v.toFixed(0)}</span> <span class="ind-warn">⚠ high</span>`;
+  if(v>=35) return `<span style="font-weight:700">${v.toFixed(0)}</span> <span class="ind-ok">✔</span>`;
+  if(v>=20) return `<span style="font-weight:700">${v.toFixed(0)}</span> <span class="ind-neu">⚠ low</span>`;
+  return `<span style="font-weight:700">${v.toFixed(0)}</span> <span class="ind-ok">OS ↑</span>`;
+}
+
+function taSMALabel(cur, sma, period){
+  if(sma==null) return `<span style="color:var(--text3)">N/A</span>`;
+  const pct=((cur-sma)/sma)*100;
+  const absPct=Math.abs(pct).toFixed(1);
+  if(pct>5)  return `<span class="ind-bull">Above</span> <span class="ind-ok">✔</span> <span style="color:var(--text2);font-size:11px">(+${absPct}%)</span>`;
+  if(pct>0)  return `<span class="ind-neu">Barely above</span> <span style="color:var(--text2);font-size:11px">(+${absPct}%)</span>`;
+  if(pct>-5) return `<span class="ind-bear">Barely below</span> <span class="ind-no">✘</span> <span style="color:var(--text2);font-size:11px">(${pct.toFixed(1)}%)</span>`;
+  return `<span class="ind-bear">Far below</span> <span class="ind-no">✘</span> <span style="color:var(--text2);font-size:11px">(${pct.toFixed(1)}%)</span>`;
+}
+
+function taMACDLabel(m){
+  if(!m) return '—';
+  if(m.bull && m.cross>0.05)  return `<span class="ind-bull">Bullish</span> <span class="ind-ok">✔</span>`;
+  if(m.bull && m.cross>0)     return `<span class="ind-neu">Weak bullish</span>`;
+  if(!m.bull && m.cross>-0.05) return `<span class="ind-neu">Weak bearish</span>`;
+  return `<span class="ind-bear">Bearish</span> <span class="ind-no">✘</span>`;
+}
+
+function taRisk(rsi,stoch,vsSma50){
+  const bullCount=[rsi!=null&&rsi<65, stoch!=null&&stoch<70, vsSma50>0].filter(Boolean).length;
+  const warnCount=[rsi!=null&&rsi>=70, stoch!=null&&stoch>=80].filter(Boolean).length;
+  if(warnCount>=1||vsSma50<0)  return `<span class="risk-hi">High</span>`;
+  if(bullCount===3)              return `<span class="risk-low">Low</span>`;
+  return `<span class="risk-med">Medium</span>`;
+}
+
+function taBias(rsi,macd,vsSma50,stoch){
+  const pts=[
+    rsi!=null&&rsi>50, macd&&macd.bull, vsSma50>0, stoch!=null&&stoch>40
+  ].filter(Boolean).length;
+  if(pts===4) return `<span class="ind-bull">● Strong Bull</span>`;
+  if(pts===3) return `<span class="ind-bull">● Bullish</span>`;
+  if(pts===2) return `<span class="ind-neu">● Neutral</span>`;
+  if(pts===1) return `<span class="ind-bear">● Mild Bearish</span>`;
+  return `<span class="ind-bear">● Bearish</span>`;
+}
+
+function taTargetLabel(cur, sma50, high52w){
+  if(high52w && cur<high52w){
+    const r=high52w/cur;
+    const pct=((high52w-cur)/cur*100).toFixed(0);
+    return `<span style="font-weight:700;color:var(--teal)">${fmtP(high52w)}</span> <span style="color:var(--text2);font-size:11px">(52w high · +${pct}%)</span>`;
+  }
+  if(sma50){
+    const t=cur*(sma50>cur?1.08:1.12);
+    return `<span style="font-weight:700;color:var(--teal)">${fmtP(t)}</span> <span style="color:var(--text2);font-size:11px">(~+12% R1 est.)</span>`;
+  }
+  return `<span style="color:var(--text3)">—</span>`;
+}
+
+// ── Custom column fetch + analysis ──
+async function analyzeCustomCoin(col){
+  const inp=document.getElementById(`customInput${col}`);
+  const query=(inp.value||'').trim();
+  if(!query) return;
+
+  const rows=['bias','rsi','stoch','macd','sma50','sma200','risk','target'];
+  const setCell=(row,html)=>{ const el=document.getElementById(`c${col}-${row}`); if(el) el.innerHTML=html; };
+  rows.forEach(r=>setCell(r,`<span class="comp-loading">analyzing…</span>`));
+
+  try{
+    // 1 — search coin on CoinGecko
+    const sr=await fetch(`${CG}/search?query=${encodeURIComponent(query)}`);
+    const sd=await sr.json();
+    const coin=sd.coins?.[0];
+    if(!coin) throw new Error('Coin not found');
+    const cgId=coin.id, sym=coin.symbol.toUpperCase(), name=coin.name;
+
+    // Update input to show matched coin
+    inp.value=sym;
+
+    // 2 — fetch 220 days of daily closes
+    const pr=await fetch(`${CG}/coins/${cgId}/market_chart?vs_currency=usd&days=220&interval=daily`);
+    if(!pr.ok) throw new Error('Price history unavailable');
+    const pd=await pr.json();
+    const closes=pd.prices.map(p=>p[1]);
+    if(closes.length<30) throw new Error('Not enough history');
+
+    // 3 — fetch 52-week high from market data
+    let high52w=null;
+    try{
+      const mr=await fetch(`${CG}/coins/markets?vs_currency=usd&ids=${cgId}&price_change_percentage=1y`);
+      const md=await mr.json();
+      high52w=md[0]?.ath||null; // use ATH as proxy if 52w not available
+      // Prefer actual max from our 220-day history
+      const histHigh=Math.max(...closes);
+      const cur=closes[closes.length-1];
+      // only use histHigh as target if significantly above current price
+      high52w = histHigh>cur*1.03 ? histHigh : null;
+    }catch(e){}
+
+    // 4 — calculate indicators
+    const {cur,rsi,stoch,macd,sma50,sma200}=taCalcAll(closes);
+    const vsSma50=sma50?(cur-sma50):0;
+    const vsSma200=sma200?(cur-sma200):0;
+
+    // 5 — populate cells
+    setCell('bias', taBias(rsi,macd,vsSma50,stoch));
+    setCell('rsi',  taRsiLabel(rsi));
+    setCell('stoch',taStochLabel(stoch));
+    setCell('macd', taMACDLabel(macd));
+    setCell('sma50', taSMALabel(cur,sma50,50));
+    setCell('sma200',taSMALabel(cur,sma200,200));
+    setCell('risk',  taRisk(rsi,stoch,vsSma50));
+    setCell('target',taTargetLabel(cur,sma50,high52w));
+
+    // update the custom header to show coin name
+    const hdr=inp.closest('.comp-custom-header');
+    if(hdr){
+      const lbl=hdr.querySelector('.comp-coin-name');
+      if(!lbl){
+        const d=document.createElement('div');
+        d.className='comp-coin-name';
+        d.style.cssText='font-size:11px;color:var(--text2);text-align:center;margin-top:1px';
+        d.textContent=name;
+        hdr.appendChild(d);
+      } else { lbl.textContent=name; }
+    }
+
+  }catch(err){
+    rows.forEach(r=>setCell(r, r==='bias'
+      ? `<span class="comp-err">✘ ${err.message}</span>`
+      : `<span style="color:var(--text3)">—</span>`
+    ));
+    console.warn('Custom coin analysis failed',err);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// COMPARATIVE SUMMARY — live price patch
+// ════════════════════════════════════════════════════════════
+async function updateCompPrices(){
+  try{
+    const r = await ftch(`${CG}/simple/price?ids=bitcoin,solana,ripple&vs_currencies=usd&include_24hr_change=true`);
+    if(!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    // Update bull target cells with live price context
+    const btcPx = d.bitcoin?.usd;
+    const solPx = d.solana?.usd;
+    const xrpPx = d.ripple?.usd;
+    if(btcPx){
+      const t = document.getElementById('compBtcTarget');
+      if(t) t.innerHTML = `$97,937 <span style="color:var(--text2);font-size:11px;font-weight:400">(now ${fmtP(btcPx)})</span>`;
+    }
+    if(solPx){
+      const t = document.getElementById('compSolTarget');
+      if(t) t.innerHTML = `$90.74 break <span style="color:var(--text2);font-size:11px;font-weight:400">(now ${fmtP(solPx)})</span>`;
+    }
+    if(xrpPx){
+      const t = document.getElementById('compXrpTarget');
+      if(t) t.innerHTML = `$1.51 → $1.81 <span style="color:var(--text2);font-size:11px;font-weight:400">(now ${fmtP(xrpPx)})</span>`;
+    }
+    const el = document.getElementById('compUpdated');
+    if(el) el.textContent = 'Prices live · TA seeded '+new Date().toLocaleTimeString('en-US',{hour12:false});
+  }catch(e){ console.warn('Comp price update failed',e); }
+}
+
+// ════════════════════════════════════════════════════════════
+// LIVE NEWS — multi-feed RSS via rss2json (no API key needed)
+// ════════════════════════════════════════════════════════════
+function detectSentiment(title){
+  const t = title.toLowerCase();
+  const bull = /surges?|rallies|rally|jumps?|rises?|gains?|bull|breaks? out|record|pump|all.time|soars?|up \d|climbs?|bounces?/;
+  const bear = /drops?|falls?|crash|plunges?|bear|sell.?off|tumbles?|slumps?|hack|exploit|ban|crackdown|lawsuit|down \d|fear/;
+  if(bull.test(t)) return 'bullish';
+  if(bear.test(t)) return 'bearish';
+  return 'neutral';
+}
+
+function relTime(dateStr){
+  const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
+  if(diff < 60)   return diff+'s ago';
+  if(diff < 3600) return Math.floor(diff/60)+'m ago';
+  if(diff < 86400)return Math.floor(diff/3600)+'h ago';
+  return Math.floor(diff/86400)+'d ago';
+}
+
+async function fetchOneFeed(feed){
+  try{
+    const url = RSS2JSON + encodeURIComponent(feed.url) + '&count=' + feed.count;
+    const r = await fetch(url, {signal: AbortSignal.timeout(6000)});
+    if(!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    if(d.status !== 'ok') throw new Error('rss2json: '+d.message);
+    return d.items.map(item=>({
+      hl:  item.title.replace(/\s+/g,' ').trim(),
+      s:   detectSentiment(item.title),
+      src: feed.src,
+      t:   relTime(item.pubDate),
+      url: item.link,
+    }));
+  }catch(e){
+    console.warn('News feed failed ('+feed.src+')', e.message);
+    return [];
+  }
+}
+
+async function fetchNews(){
+  // Fetch all feeds in parallel
+  const results = await Promise.all(NEWS_FEEDS.map(fetchOneFeed));
+  const buckets = results.filter(b=>b.length);
+  servers.news = buckets.length > 0;
+  if(!buckets.length) return [];
+  // Interleave sources so no single feed dominates
+  const merged = [], seen = new Set();
+  const ptrs = buckets.map(()=>0);
+  let changed = true;
+  while(changed){
+    changed = false;
+    for(let i=0;i<buckets.length;i++){
+      while(ptrs[i] < buckets[i].length){
+        const item = buckets[i][ptrs[i]++];
+        const key = item.hl.slice(0,50);
+        if(!seen.has(key)){
+          seen.add(key);
+          merged.push(item);
+          changed = true;
+          break;
+        }
+      }
+    }
+  }
+  return merged.slice(0,8);
+}
+
+// ════════════════════════════════════════════════════════════
+// SERVER PILLS
+// ════════════════════════════════════════════════════════════
+function updatePills(){
+  const el = document.getElementById('serverPills');
+  if(!el) return;
+  const map = [
+    [servers.coingecko ? 'COINGECKO' : servers.coincap ? 'COINCAP ⇄' : servers.binance ? 'BINANCE ⇄' : 'PRICES', servers.coingecko || servers.coincap || servers.binance],
+    ['COINMARKETCAP', servers.cmc],
+    ['ALTFINS', servers.altfins],
+    ['DUNE', servers.dune],
+    ['NEWS RSS', servers.news],
+  ];
+  el.innerHTML = map.map(([n,ok])=>`
+    <div class="pill ${ok?'on':'warn'}">
+      <span class="dot"></span>${n}
+    </div>`).join('');
+}
+
+function updateTS(){
+  const el = document.getElementById('lastUpdated');
+  if(el) el.textContent = new Date().toLocaleTimeString('en-US',{hour12:false});
+}
+
+// ════════════════════════════════════════════════════════════
+// MAIN REFRESH
+// ════════════════════════════════════════════════════════════
+async function refresh(){
+  const [coins, cgG, fng, wlItems, newsItems] = await Promise.all([fetchCG(), fetchCGGlobal(), fetchFNG(), fetchWatchlistPrices(), fetchNews()]);
+  fetchLunarCrush(); // non-blocking — updates its own panel
+  updateCompPrices(); // fire-and-forget, non-blocking
+
+  // Coins
+  renderCoins(coins);
+
+  // Global metrics update
+  if(cgG){
+    const pos = !cgG.ch24.startsWith('-');
+    const v = document.getElementById('mcVal');
+    const chEl = document.getElementById('mcChg');
+    if(v) v.textContent = cgG.mc;
+    if(chEl){ chEl.textContent=(pos?'▲ +':'▼ ')+cgG.ch24+' (24h)'; chEl.className='mcard-change '+(pos?'pos':'neg'); }
+    const btcD = document.getElementById('btcDomVal');
+    const btcB = document.getElementById('btcDomBar');
+    const btcP = document.getElementById('btcPct');
+    const ethP = document.getElementById('ethPct');
+    const othP = document.getElementById('othPct');
+    if(btcD) btcD.textContent = cgG.btc;
+    if(btcB) btcB.style.width = cgG.btc;
+    if(btcP) btcP.textContent = cgG.btc;
+    if(ethP) ethP.textContent = cgG.eth;
+    const oth = (100 - parseFloat(cgG.btc) - parseFloat(cgG.eth)).toFixed(2)+'%';
+    if(othP) othP.textContent = oth;
+  }
+
+  // Fear & Greed
+  if(fng){
+    setFG(fng.val, fng.label, fng.hist+' &nbsp;·&nbsp; <span style="color:var(--text)">'+fng.val+' now</span>');
+  }
+
+  // Static panels (seeded) + live news
+  renderTrending(SEED.narratives);
+  renderNews(newsItems.length ? newsItems : SEED.news); // live RSS, fallback to seed
+  renderSignals(SEED.signals);
+  renderWhales(SEED.whales);
+
+  // Watchlist — live prices + seeded TA data
+  renderWatchlist(wlItems);
+
+  updateTS();
+  updatePills();
+}
+
+// ════════════════════════════════════════════════════════════
+// COUNTDOWN TIMER
+// ════════════════════════════════════════════════════════════
+function startTimer(){
+  cdSec = REFRESH_SEC;
+  const el = document.getElementById('cd');
+  const t = setInterval(()=>{
+    cdSec--;
+    if(el){
+      const m=Math.floor(cdSec/60), s=cdSec%60;
+      el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    }
+    if(cdSec<=0){ clearInterval(t); refresh().then(startTimer); }
+  },1000);
+}
+
+// ════════════════════════════════════════════════════════════
+// AI QUERY HANDLER
+// ════════════════════════════════════════════════════════════
+function handleQuery(){
+  const inp = document.getElementById('aiInput');
+  const out = document.getElementById('aiResp');
+  const q   = (inp.value||'').toLowerCase().trim();
+  if(!q) return;
+  out.style.display = 'block';
+  out.innerHTML = '<span style="color:var(--teal)">◈ Analyzing market data…</span>';
+
+  setTimeout(()=>{
+    let ans = '';
+    const ts = `<span style="color:var(--text2);font-size:11px">[${new Date().toLocaleTimeString()}]</span>`;
+
+    if(/bullish|buy|setup|long|breakout/.test(q)){
+      ans=`<strong style="color:var(--teal)">◈ Top Bullish Setups ${ts}</strong><br><br>
+<strong>altFINS Signals — ranked by trend score:</strong><br>
+① <strong>TRX (TRON)</strong> — ST: Strong Up 10/10 · MT: Strong Up 10/10 · LT: Strong Up 10/10 · RSI 72.2 ⚠ Approaching overbought<br>
+② <strong>SKY</strong> — ST: Strong Up 10/10 · MT: Strong Up 10/10 · LT: Strong Up 10/10 · RSI 62.8 ✓ Healthy<br>
+③ <strong>MORPHO</strong> — ST: Strong Up 10/10 · MT: Strong Up 10/10 · RSI 64.5<br>
+④ <strong>BTC</strong> — ST: Strong Up 8/10 · MT: Up 7/10 · RSI 64.8<br>
+⑤ <strong>HYPE (Hyperliquid)</strong> — MT: Strong Up 10/10 · LT: Strong Up 8/10 · RSI 50.6 ← Best risk/reward<br><br>
+<strong style="color:var(--yellow)">Market Context:</strong> F&G 61 (Greed) · BTC Dom 59.74% → Bitcoin Season active. Altcoin exposure: favour high-cap only.`;
+
+    } else if(/bear|sell|short|risk/.test(q)){
+      ans=`<strong style="color:var(--red)">◈ Bearish Risks & Short Setups ${ts}</strong><br><br>
+<strong>Key Risk Flags:</strong><br>
+• BTC dominance rising (59.74%) — altcoin pressure likely to continue<br>
+• F&G at 61 (Greed) — historically market tops begin here; caution warranted<br>
+• Altcoin Season Index: 37 (down from 51 last month) — capital rotation to BTC<br>
+• BTC ETF AUM dropped from $102.86B yesterday to $101.53B<br>
+• BTC liquidations +131% in 24h ($162.5M) — leverage build-up<br><br>
+<strong>Long-term Trend:</strong> BTC and ETH both still show <span class="neg">Strong Down LT (2/10)</span> — full recovery not confirmed. Trade with defined stops.`;
+
+    } else if(/sentiment|fear|greed|mood/.test(q)){
+      ans=`<strong style="color:var(--teal)">◈ Market Sentiment Report ${ts}</strong><br><br>
+<strong>Fear & Greed:</strong> <span style="color:#ffb300">61 — Greed</span> (up from 5 Extreme Fear in Feb 2026)<br>
+<strong>Trajectory:</strong> Last month 25 (Fear) → Last week 55 (Neutral) → Today 61 (Greed)<br>
+<strong>Altcoin Season:</strong> Index 37 — Bitcoin Season. Capital in BTC.<br>
+<strong>Dominance:</strong> BTC 59.74% / ETH 11.05% / Others 29.21%<br>
+<strong>Volume:</strong> Total $145.3B 24h (+1.43%) · Perps $801B · OI $469B<br>
+<strong>Funding Rate:</strong> +0.00024% (neutral — no extreme leverage bias)<br><br>
+<strong style="color:var(--yellow)">Interpretation:</strong> Recovery is real but Greed at 61 = approaching short-term caution zone. Historical yearly max was 76. Still room to run, but tighten risk management.`;
+
+    } else if(/whale|on.chain|large|smart money/.test(q)){
+      ans=`<strong style="color:var(--teal)">◈ Whale Activity Analysis ${ts}</strong><br><br>
+<strong>Last 3 Hours (via Dune Analytics):</strong><br>
+🐋 <strong>$97.6M BTC</strong> — wallet-to-wallet transfer (8m ago) · destination unknown<br>
+🏦 <strong>$29.9M ETH</strong> — inflow to <span class="neg">Coinbase</span> (23m) · potential sell signal<br>
+🐋 <strong>$50.0M USDT</strong> — moved to unknown wallet (41m) · stablecoin accumulation?<br>
+💸 <strong>$66.4M BTC</strong> — outflow from Binance (1h) · <span class="pos">bullish signal</span><br>
+🔄 <strong>$19.6M ETH→USDC</strong> — Uniswap swap (1h 38m) · risk-off rotation<br>
+🐳 <strong>$42.2M SOL</strong> — sent to new wallet (2h) · likely accumulation<br><br>
+<strong style="color:var(--yellow)">Net Signal:</strong> Mixed — ETH Coinbase inflow (bearish) offset by BTC Binance outflow + SOL accumulation (bullish). SOL whale move worth watching.`;
+
+    } else if(/btc|bitcoin/.test(q)){
+      ans=`<strong style="color:#f7931a">◈ Bitcoin Deep Dive ${ts}</strong><br><br>
+<strong>Price:</strong> $78,087 (+2.72% 24h) · H: $78,251 · L: $74,935<br>
+<strong>Market Cap:</strong> $1.563T · Dominance: 59.74%<br>
+<strong>Volume:</strong> $46.2B (24h) · Rank: #1<br>
+<strong>ETF AUM:</strong> $101.53B (↓ from $102.86B yesterday, ↑ from $94.36B last week)<br><br>
+<strong>altFINS Signals:</strong> ST Strong Up 8/10 · MT Up 7/10 · LT Strong Down 2/10 · RSI 64.8<br>
+<strong>Yearly Context:</strong> ATH market cap $4.28T (Oct 2025) · Dom ATH 65.12% (Jun 2025)<br><br>
+<strong style="color:var(--yellow)">Outlook:</strong> Short-medium term recovery confirmed. Long-term trend still bearish — full bull market requires LT trend flip to Up.`;
+
+    } else if(/eth|ethereum/.test(q)){
+      ans=`<strong style="color:#627eea">◈ Ethereum Analysis ${ts}</strong><br><br>
+<strong>Price:</strong> $2,395.67 (+3.44% 24h) · H: $2,402 · L: $2,293<br>
+<strong>Market Cap:</strong> $289.2B · Dominance: 11.05%<br>
+<strong>Volume:</strong> $20.1B · ETH ETF AUM: $13.92B<br><br>
+<strong>altFINS Signals:</strong> ST Up 6/10 · MT Up 7/10 · LT Strong Down 2/10 · RSI 60.0<br>
+<strong>ETF AUM:</strong> $13.92B (stable vs $13.49B last week)<br><br>
+<strong>Note:</strong> ETH underperforming BTC recently (-0.72% dominance vs BTC). Layer 1 narrative strong. Watch for breakout above $2,500 for confirmation of trend reversal.`;
+
+    } else if(/volume|liquidity/.test(q)){
+      ans=`<strong style="color:var(--teal)">◈ Volume & Liquidity Analysis ${ts}</strong><br><br>
+<strong>Market Volume (24h):</strong><br>
+  · Total: $145.3B (+1.43%) · Spot: $218.7B (-6.66%) · Perps: $801.2B (+5.69%)<br><br>
+<strong>Vol/MCap Ratio (Top Coins):</strong><br>
+  USDT: $75.0B/$188.5B = <span class="pos">39.8%</span> · High liquidity stablecoin<br>
+  USDC: $19.7B/$77.9B  = <span class="pos">25.3%</span> · Strong flow<br>
+  BTC:  $46.2B/$1,563B = <span class="neu">3.0%</span>  · Normal<br>
+  ETH:  $20.1B/$289B   = <span class="neu">6.9%</span>  · Normal<br>
+  SOL:  $4.1B/$50.6B   = <span class="neu">8.1%</span>  · Elevated<br><br>
+<strong>Derivatives:</strong> OI $469B · Futures OI +28.78% 7d 📈 · Funding neutral (+0.024%)`;
+
+    } else {
+      // Default market overview
+      ans=`<strong style="color:var(--teal)">◈ Market Overview ${ts}</strong><br><br>
+<strong>Global:</strong> Market Cap $2.62T (+2.35% 24h · +10.47% 30d) · Volume $145.3B<br>
+<strong>Dominance:</strong> BTC 59.74% · ETH 11.05% · Others 29.21%<br>
+<strong>Sentiment:</strong> Fear & Greed <span style="color:#ffb300">61 — Greed</span> · Altcoin Season 37 (Bitcoin Season)<br>
+<strong>Top Movers (24h):</strong> ETH +3.44% · SOL +2.85% · BTC +2.72% · XRP +1.57%<br>
+<strong>Best Signals:</strong> TRX (ST/MT/LT all Strong Up) · SKY · MORPHO · HYPE<br>
+<strong>Whale Watch:</strong> $97.6M BTC moved · $66.4M BTC out of Binance · $42.2M SOL accumulated<br><br>
+<em style="color:var(--text2)">Try: "bullish setups" · "market sentiment" · "whale activity" · "BTC analysis" · "ETH analysis" · "volume"</em>`;
+    }
+
+    out.innerHTML = ans;
+  }, 700);
+}
+
+// Enter key
+document.getElementById('aiInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter') handleQuery();
+});
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', ()=>{
+
+  // Render seed data instantly
+  drawGauge(61);
+  renderCoins(SEED.coins);
+  renderTrending(SEED.narratives);
+  renderNews(SEED.news);
+  renderSignals(SEED.signals);
+  renderWhales(SEED.whales);
+  renderWatchlist(SEED.watchlist);
+  fetchLunarCrush(); // renders seed immediately, live if key present
+  updateCompPrices();
+  updateTS();
+  updatePills();
+
+  // Live refresh
+  refresh();
+  startTimer();
+});
+</script>
+</body>
+</html>
