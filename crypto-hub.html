@@ -4,34 +4,59 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>◈ CRYPTO HUB TERMINAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 :root {
-  --bg:      #070c18;
-  --panel:   #0b1120;
-  --panel2:  #0e1528;
-  --border:  #172035;
+  --bg:      #060a14;
+  --panel:   rgba(11,17,35,0.9);
+  --panel2:  rgba(14,21,42,0.95);
+  --border:  rgba(255,255,255,0.06);
   --teal:    #00d4aa;
   --teal2:   rgba(0,212,170,0.12);
-  --red:     #ff4055;
-  --red2:    rgba(255,64,85,0.12);
-  --yellow:  #ffb300;
+  --lime:    #39ff88;
+  --red:     #ff3d5a;
+  --red2:    rgba(255,61,90,0.12);
+  --amber:   #ffaa00;
+  --yellow:  #ffaa00;
+  --cyan:    #00cfff;
   --blue:    #3b82f6;
-  --text:    #d8e4f5;
+  --text:    #e2eaf8;
   --text2:   #5e7399;
-  --text3:   #344060;
+  --text3:   #2a3a55;
   --font:    'JetBrains Mono','Fira Code','Cascadia Code','Courier New',monospace;
+  --ui:      'Inter','JetBrains Mono',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh;overflow-x:hidden}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;
+  min-height:100vh;overflow-x:hidden;position:relative;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,212,170,.025) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,212,170,.025) 1px,transparent 1px);
+  background-size:44px 44px;
+  animation:gridDrift 25s linear infinite;
+  pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at 15% 50%,rgba(0,212,170,.05) 0%,transparent 55%),
+             radial-gradient(ellipse at 85% 20%,rgba(0,207,255,.04) 0%,transparent 50%),
+             radial-gradient(ellipse at 60% 85%,rgba(168,85,247,.03) 0%,transparent 50%);
+  pointer-events:none;z-index:0;
+}
+@keyframes gridDrift{0%{background-position:0 0}100%{background-position:44px 44px}}
 
 /* ── TOP BAR ── */
 #topbar{
   display:flex;align-items:center;justify-content:space-between;
   padding:9px 20px;
-  background:linear-gradient(90deg,#060c1a,#0a1428);
-  border-bottom:1px solid var(--border);
+  background:rgba(6,10,20,.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.06);
   position:sticky;top:0;z-index:200;
   gap:12px;
 }
@@ -53,37 +78,46 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
 .ts{color:var(--text2)}
 
 /* ── LAYOUT ── */
-.main{padding:12px 16px;display:flex;flex-direction:column;gap:11px}
+.main{padding:12px 16px;display:flex;flex-direction:column;gap:11px;position:relative;z-index:1}
 .row1{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
 .row2{display:grid;grid-template-columns:1.1fr 1fr;gap:11px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
 
 /* ── METRIC CARDS ── */
 .mcard{
-  background:var(--panel);border:1px solid var(--border);border-radius:4px;
+  background:var(--panel);border:1px solid var(--border);border-radius:6px;
   padding:14px 18px;position:relative;overflow:hidden;
+  backdrop-filter:blur(16px);
+  transition:transform .2s,box-shadow .2s,border-color .2s;
 }
+.mcard:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(0,0,0,.5),0 0 28px rgba(0,212,170,.07)}
 .mcard::after{
   content:'';position:absolute;top:0;left:0;right:0;height:2px;
   background:linear-gradient(90deg,var(--teal),transparent);
 }
-.mcard-label{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:var(--text2);margin-bottom:8px}
+.mcard-label{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:var(--text2);margin-bottom:8px;font-family:var(--ui)}
 .mcard-val{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1}
-.mcard-sub{font-size:11px;color:var(--text2);margin-top:5px;display:flex;gap:8px;flex-wrap:wrap}
+.mcard-sub{font-size:11px;color:var(--text2);margin-top:5px;display:flex;gap:8px;flex-wrap:wrap;font-family:var(--ui)}
 .mcard-change{font-size:12px;font-weight:700;margin-top:6px}
-.src-tag{position:absolute;bottom:9px;right:12px;font-size:9px;color:var(--text3);letter-spacing:1px}
+.src-tag{position:absolute;bottom:9px;right:12px;font-size:9px;color:var(--text3);letter-spacing:1px;font-family:var(--ui)}
 
 /* ── PANELS ── */
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:4px;display:flex;flex-direction:column;overflow:hidden}
+.panel{
+  background:var(--panel);border:1px solid var(--border);border-radius:6px;
+  display:flex;flex-direction:column;overflow:hidden;
+  backdrop-filter:blur(16px);
+  transition:box-shadow .25s,border-color .25s,transform .2s;
+}
+.panel:hover{border-color:rgba(0,212,170,.15);box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 20px rgba(0,212,170,.05)}
 .ph{
   display:flex;align-items:center;justify-content:space-between;
   padding:8px 13px;background:var(--panel2);border-bottom:1px solid var(--border);
 }
-.ph-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text);font-weight:700}
+.ph-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text);font-weight:700;font-family:var(--ui)}
 .ph-src{
   font-size:9px;padding:2px 6px;border-radius:2px;
   background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.2);
-  color:var(--teal);letter-spacing:.8px;text-transform:uppercase;
+  color:var(--teal);letter-spacing:.8px;text-transform:uppercase;font-family:var(--ui);
 }
 .pb{padding:10px 13px;flex:1;overflow:hidden}
 .pb-0{padding:0;flex:1;overflow:hidden}
@@ -118,18 +152,18 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
 .sig-pat{font-size:10px;color:var(--text2);margin-top:1px}
 .sig-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .trend-bar{display:flex;gap:2px}
-.tb-seg{width:8px;height:8px;border-radius:1px;background:var(--border)}
-.tb-seg.on{background:var(--teal)}
-.tb-seg.hi{background:var(--yellow)}
+.tb-seg{width:8px;height:8px;border-radius:1px;background:rgba(255,255,255,.06)}
+.tb-seg.on{background:var(--lime)}
+.tb-seg.hi{background:var(--amber)}
 
 /* ── BADGES ── */
 .badge{
   display:inline-block;font-size:9px;padding:2px 5px;border-radius:2px;
-  font-weight:700;letter-spacing:.5px;border:1px solid;white-space:nowrap;
+  font-weight:700;letter-spacing:.5px;border:1px solid;white-space:nowrap;font-family:var(--ui);
 }
-.b-bull{background:var(--teal2);color:var(--teal);border-color:rgba(0,212,170,.3)}
-.b-bear{background:var(--red2);color:var(--red);border-color:rgba(255,64,85,.3)}
-.b-neu{background:rgba(255,179,0,.1);color:var(--yellow);border-color:rgba(255,179,0,.25)}
+.b-bull{background:rgba(57,255,136,.1);color:var(--lime);border-color:rgba(57,255,136,.3)}
+.b-bear{background:var(--red2);color:var(--red);border-color:rgba(255,61,90,.3)}
+.b-neu{background:rgba(255,170,0,.1);color:var(--amber);border-color:rgba(255,170,0,.25)}
 .b-blue{background:rgba(59,130,246,.1);color:var(--blue);border-color:rgba(59,130,246,.25)}
 
 /* ── NEWS ── */
@@ -139,16 +173,25 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
 .news-meta{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--text3)}
 
 /* ── WHALES ── */
-.whale-item{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid rgba(23,32,53,.7)}
+.whale-item{
+  display:flex;align-items:center;gap:9px;padding:7px 0;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  animation:slideIn .4s ease-out both;
+  transition:background .2s;
+}
+.whale-item:hover{background:rgba(255,255,255,.015);border-radius:3px;padding-left:4px}
 .whale-item:last-child{border-bottom:none}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
 .w-icon{font-size:17px;width:22px;text-align:center;flex-shrink:0}
 .w-info{flex:1;min-width:0}
-.w-action{font-size:12px;font-weight:700}
+.w-action{font-size:12px;font-weight:700;font-family:var(--ui)}
 .w-addr{font-size:10px;color:var(--text2);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .w-amt{font-size:10px;color:var(--text3)}
 .w-val{text-align:right;flex-shrink:0}
 .w-usd{font-size:13px;font-weight:700}
-.w-time{font-size:10px;color:var(--text3)}
+.w-time{font-size:10px;color:var(--text3);font-family:var(--ui)}
+.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);margin-right:4px;animation:livePulse 1.5s infinite;vertical-align:middle}
+@keyframes livePulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(57,255,136,.4)}50%{opacity:.7;box-shadow:0 0 0 4px rgba(57,255,136,0)}}
 
 /* ── LUNARCRUSH ── */
 .lc-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
@@ -185,11 +228,18 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
 .tr-change{font-size:12px;font-weight:700}
 .tr-sub{font-size:10px;color:var(--text2)}
 
-/* ── FEAR/GREED ── */
-.fg-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:2px}
-.fg-number{font-size:32px;font-weight:800;letter-spacing:-1px;margin-top:-6px}
-.fg-label{font-size:12px;font-weight:700}
-.fg-hist{font-size:10px;color:var(--text2);margin-top:3px}
+/* ── FEAR/GREED — compact square ── */
+.fg-compact{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.fg-emoji{font-size:32px;line-height:1;flex-shrink:0;animation:emojiPop .5s ease-out}
+@keyframes emojiPop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.fg-body{display:flex;flex-direction:column;gap:3px;flex:1}
+.fg-number{font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1}
+.fg-label{font-size:11px;font-weight:700;letter-spacing:1px;font-family:var(--ui)}
+.fg-trend{font-size:10px;color:var(--text2);font-family:var(--ui);display:flex;align-items:center;gap:4px}
+.fg-arrow{font-size:13px}
+.fg-bar-wrap{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:4px}
+.fg-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--red),var(--amber) 50%,var(--lime));position:relative;transition:width .6s ease}
+.fg-hist{font-size:10px;color:var(--text2);margin-top:2px;font-family:var(--ui)}
 
 /* ── WATCHLIST ── */
 .wl-table{width:100%;border-collapse:collapse}
@@ -207,9 +257,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
   width:20px;height:20px;border-radius:50%;
   font-size:11px;font-weight:800;flex-shrink:0;
 }
-.wl-tier.t1{background:rgba(0,212,170,.15);color:var(--teal);border:1px solid rgba(0,212,170,.3)}
-.wl-tier.t2{background:rgba(255,179,0,.12);color:var(--yellow);border:1px solid rgba(255,179,0,.25)}
-.wl-tier.t3{background:rgba(255,64,85,.1);color:var(--red);border:1px solid rgba(255,64,85,.2)}
+.wl-tier.t1{background:rgba(57,255,136,.12);color:var(--lime);border:1px solid rgba(57,255,136,.28)}
+.wl-tier.t2{background:rgba(255,170,0,.12);color:var(--amber);border:1px solid rgba(255,170,0,.25)}
+.wl-tier.t3{background:rgba(255,61,90,.1);color:var(--red);border:1px solid rgba(255,61,90,.2)}
 .wl-coin{display:flex;align-items:center;gap:7px}
 .wl-img{width:18px;height:18px;border-radius:50%;background:var(--border)}
 .wl-sym{font-size:13px;font-weight:700}
@@ -218,14 +268,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
   display:inline-block;font-size:10px;padding:3px 7px;border-radius:2px;
   font-weight:700;letter-spacing:.5px;border:1px solid;white-space:nowrap;
 }
-.act-buy{background:var(--teal2);color:var(--teal);border-color:rgba(0,212,170,.3)}
-.act-watch{background:rgba(255,179,0,.1);color:var(--yellow);border-color:rgba(255,179,0,.25)}
+.act-buy{background:rgba(57,255,136,.08);color:var(--lime);border-color:rgba(57,255,136,.28)}
+.act-watch{background:rgba(255,170,0,.1);color:var(--amber);border-color:rgba(255,170,0,.25)}
 .act-wait{background:rgba(59,130,246,.1);color:var(--blue);border-color:rgba(59,130,246,.25)}
-.act-hold{background:rgba(255,64,85,.08);color:var(--red);border-color:rgba(255,64,85,.2)}
+.act-hold{background:rgba(255,61,90,.08);color:var(--red);border-color:rgba(255,61,90,.2)}
 .rr-bar{display:flex;gap:2px;justify-content:flex-end}
-.rr-seg{width:10px;height:8px;border-radius:1px;background:var(--border)}
-.rr-seg.on{background:var(--teal)}
-.rr-seg.warn{background:var(--yellow)}
+.rr-seg{width:10px;height:8px;border-radius:1px;background:rgba(255,255,255,.06)}
+.rr-seg.on{background:var(--lime)}
+.rr-seg.warn{background:var(--amber)}
 .macro-strip{
   display:grid;grid-template-columns:repeat(5,1fr);gap:0;
   border-bottom:1px solid var(--border);
@@ -278,14 +328,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
   background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.25);
   color:var(--teal);font-weight:700;letter-spacing:.5px;margin-left:6px;
 }
-.ind-bull{color:var(--teal)}
+.ind-bull{color:var(--lime)}
 .ind-bear{color:var(--red)}
-.ind-neu{color:var(--yellow)}
-.ind-ok{color:var(--teal);font-size:11px}
-.ind-warn{color:var(--yellow);font-size:11px}
+.ind-neu{color:var(--amber)}
+.ind-ok{color:var(--lime);font-size:11px}
+.ind-warn{color:var(--amber);font-size:11px}
 .ind-no{color:var(--red);font-size:11px}
-.risk-low{color:var(--teal);font-weight:700}
-.risk-med{color:var(--yellow);font-weight:700}
+.risk-low{color:var(--lime);font-weight:700}
+.risk-med{color:var(--amber);font-weight:700}
 .risk-hi{color:var(--red);font-weight:700}
 .comp-custom-header{
   padding:7px 10px;background:var(--panel2);
@@ -349,9 +399,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
 }
 
 /* ── UTILITIES ── */
-.pos{color:var(--teal)}
+.pos{color:var(--lime)}
 .neg{color:var(--red)}
-.neu{color:var(--yellow)}
+.neu{color:var(--amber)}
 .loading{display:flex;align-items:center;justify-content:center;min-height:50px;gap:5px;color:var(--text3);font-size:11px}
 .ld{width:4px;height:4px;border-radius:50%;background:var(--teal);animation:blink 1.4s infinite both}
 .ld:nth-child(2){animation-delay:.2s}
@@ -359,9 +409,39 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
 @keyframes blink{0%,80%,100%{opacity:.1}40%{opacity:1}}
 .fade-in{animation:fadeIn .4s ease}
 @keyframes fadeIn{from{opacity:.4}to{opacity:1}}
+/* price flash */
+.flash-up{animation:flashUp .7s ease-out}
+.flash-dn{animation:flashDn .7s ease-out}
+@keyframes flashUp{0%{color:var(--lime);text-shadow:0 0 10px rgba(57,255,136,.8);background:rgba(57,255,136,.1)}100%{color:inherit;text-shadow:none;background:transparent}}
+@keyframes flashDn{0%{color:var(--red);text-shadow:0 0 10px rgba(255,61,90,.8);background:rgba(255,61,90,.1)}100%{color:inherit;text-shadow:none;background:transparent}}
+/* insight ticker */
+.insight-bar{
+  background:rgba(14,21,42,.9);border:1px solid rgba(0,207,255,.12);
+  border-radius:6px;display:flex;align-items:center;overflow:hidden;
+  backdrop-filter:blur(16px);position:relative;z-index:1;
+}
+.insight-label{
+  background:rgba(0,207,255,.1);border-right:1px solid rgba(0,207,255,.18);
+  padding:7px 13px;font-size:10px;font-weight:700;letter-spacing:1.5px;
+  color:var(--cyan);white-space:nowrap;font-family:var(--ui);flex-shrink:0;
+}
+.ticker-track{flex:1;overflow:hidden;padding:7px 14px}
+.ticker-inner{display:flex;gap:36px;white-space:nowrap;animation:ticker 28s linear infinite}
+.ticker-inner:hover{animation-play-state:paused}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ins-item{font-size:12px;display:flex;align-items:center;gap:7px;white-space:nowrap;font-family:var(--ui)}
+.ins-bull{color:var(--lime);font-size:10px;font-weight:700;font-family:var(--ui)}
+.ins-bear{color:var(--red);font-size:10px;font-weight:700;font-family:var(--ui)}
+.ins-neu{color:var(--amber);font-size:10px;font-weight:700;font-family:var(--ui)}
+.ins-sep{color:var(--text3)}
+/* countdown ring */
+.cd-ring-wrap{display:flex;align-items:center;gap:8px}
+.cd-ring{width:30px;height:30px;transform:rotate(-90deg)}
+.cd-ring-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:3}
+.cd-ring-fill{fill:none;stroke:var(--teal);stroke-width:3;stroke-linecap:round;stroke-dasharray:82;transition:stroke-dashoffset 1s linear}
 ::-webkit-scrollbar{width:3px}
 ::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+::-webkit-scrollbar-thumb{background:rgba(0,212,170,.2);border-radius:2px}
 </style>
 </head>
 <body>
@@ -383,7 +463,48 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
   </div>
   <div class="tb-right">
     <span class="ts">UPDATED <span id="lastUpdated">—</span></span>
-    <span>REFRESH <span class="countdown" id="cd">5:00</span></span>
+    <div class="cd-ring-wrap">
+      <svg class="cd-ring" viewBox="0 0 30 30">
+        <circle class="cd-ring-bg" cx="15" cy="15" r="13"/>
+        <circle class="cd-ring-fill" cx="15" cy="15" r="13" id="cdRingFill" style="stroke-dashoffset:0"/>
+      </svg>
+      <span class="countdown" id="cd">5:00</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ INSIGHT TICKER ═══════════════ -->
+<div style="padding:6px 16px;background:rgba(6,10,20,.95);position:sticky;top:47px;z-index:190;border-bottom:1px solid rgba(255,255,255,.04)">
+  <div class="insight-bar">
+    <div class="insight-label">⚡ INSIGHTS</div>
+    <div class="ticker-track">
+      <div class="ticker-inner">
+        <div class="ins-item"><span class="ins-bull">▲ BULL</span> BTC dominance rising → altcoins weakening · rotate to large-caps</div>
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-bear">▼ BEAR</span> Fear Index at 61 (Greed) · historically precedes short-term pullbacks</div>
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-neu">◆ INFO</span> ETH Stoch RSI neutral · MACD bullish · watch $2,400 breakout</div>
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-bull">▲ BULL</span> Layer 2 narrative strongest in 30 days · ARB +36% · OP gaining</div>
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-neu">◆ INFO</span> Whale exchange outflows ↑ 18% this week · signals accumulation</div>
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-bull">▲ BULL</span> BTC ETF AUM recovered to $101.5B · institutional inflows resuming</div>
+        <!-- duplicate for seamless loop -->
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-bull">▲ BULL</span> BTC dominance rising → altcoins weakening · rotate to large-caps</div>
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-bear">▼ BEAR</span> Fear Index at 61 (Greed) · historically precedes short-term pullbacks</div>
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-neu">◆ INFO</span> ETH Stoch RSI neutral · MACD bullish · watch $2,400 breakout</div>
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-bull">▲ BULL</span> Layer 2 narrative strongest in 30 days · ARB +36% · OP gaining</div>
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-neu">◆ INFO</span> Whale exchange outflows ↑ 18% this week · signals accumulation</div>
+        <span class="ins-sep">·</span>
+        <div class="ins-item"><span class="ins-bull">▲ BULL</span> BTC ETF AUM recovered to $101.5B · institutional inflows resuming</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -424,16 +545,24 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
       </div>
       <div class="src-tag">CMC</div>
     </div>
-    <!-- Fear & Greed -->
-    <div class="mcard" style="display:flex;flex-direction:column;align-items:center;padding:12px 18px">
-      <div class="mcard-label" style="align-self:flex-start">Fear &amp; Greed Index</div>
-      <canvas id="fgCanvas" width="200" height="100" style="margin-top:2px"></canvas>
-      <div class="fg-wrap">
-        <div class="fg-number" id="fgNum" style="color:#ffb300">61</div>
-        <div class="fg-label" id="fgLbl" style="color:#ffb300">GREED</div>
-        <div class="fg-hist" id="fgHist">Yesterday: 57 (Neutral) &nbsp;·&nbsp; Last week: 55</div>
+    <!-- Fear & Greed — compact square -->
+    <div class="mcard" style="padding:0;overflow:hidden">
+      <div style="padding:8px 14px 6px;background:var(--panel2);border-bottom:1px solid var(--border)">
+        <div class="mcard-label" style="margin-bottom:0">Fear &amp; Greed Index</div>
       </div>
-      <div class="src-tag">CMC + ALT.ME</div>
+      <div class="fg-compact">
+        <div class="fg-emoji" id="fgEmoji">😈</div>
+        <div class="fg-body">
+          <div class="fg-number" id="fgNum" style="color:var(--amber)">61</div>
+          <div class="fg-label" id="fgLbl" style="color:var(--amber)">GREED</div>
+          <div class="fg-bar-wrap"><div class="fg-bar-fill" id="fgBar" style="width:61%"></div></div>
+          <div class="fg-trend"><span class="fg-arrow" id="fgArrow">↑</span><span id="fgHist">Getting greedier · was 57</span></div>
+        </div>
+        <div style="text-align:center;flex-shrink:0;font-size:10px;color:var(--text3);font-family:var(--ui);line-height:1.8">
+          <div>😨 Fear</div><div>😐 Neutral</div><div>😁 Greed</div><div>😈 Extreme</div>
+        </div>
+      </div>
+      <div class="src-tag" style="position:static;padding:0 14px 7px;display:block">CMC + ALT.ME</div>
     </div>
   </div>
 
@@ -501,7 +630,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
     <!-- Whale Activity -->
     <div class="panel">
       <div class="ph">
-        <span class="ph-title">Whale Activity</span>
+        <span class="ph-title"><span class="live-dot"></span>Whale Activity</span>
         <span class="ph-src">DUNE ANALYTICS</span>
       </div>
       <div class="pb" id="whaleBody">
@@ -628,6 +757,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14
             onkeydown="if(event.key==='Enter')analyzeCustomCoin(2)"/>
           <button class="comp-analyze-btn" onclick="analyzeCustomCoin(2)">▶ ANALYZE</button>
         </div>
+
+        <!-- ── PRICE ── -->
+        <div class="comp-cell comp-row-label">Price</div>
+        <div class="comp-cell" style="font-weight:700;font-size:13px" id="compBtcPx"><span style="color:var(--text3)">—</span></div>
+        <div class="comp-cell" style="font-weight:700;font-size:13px" id="compSolPx"><span style="color:var(--text3)">—</span></div>
+        <div class="comp-cell" style="font-weight:700;font-size:13px" id="compXrpPx"><span style="color:var(--text3)">—</span></div>
+        <div class="comp-cell" style="font-weight:700;font-size:13px" id="c1-price">—</div>
+        <div class="comp-cell" style="font-weight:700;font-size:13px" id="c2-price">—</div>
 
         <!-- ── BIAS ── -->
         <div class="comp-cell comp-row-label">Bias</div>
@@ -892,84 +1029,36 @@ const chStr = (v,dec=2) => v==null?'—':((v>=0?'▲ +':'▼ ')+Math.abs(v).toFi
 const chCls = v => v==null?'':v>=0?'pos':'neg';
 
 // ════════════════════════════════════════════════════════════
-// FEAR & GREED GAUGE
+// FEAR & GREED — compact emoji format
 // ════════════════════════════════════════════════════════════
-function drawGauge(val){
-  const c = document.getElementById('fgCanvas');
-  if(!c) return;
-  const ctx = c.getContext('2d');
-  const W=c.width, H=c.height;
-  ctx.clearRect(0,0,W,H);
-  const cx=W/2, cy=H-8, r=H-18;
+function drawGauge(val){ setFG(val, null, null); } // legacy compat
 
-  // Colored arc segments
-  const segs = [
-    {a:Math.PI,       b:Math.PI*1.2, c:'#c0392b'},
-    {a:Math.PI*1.2,   b:Math.PI*1.4, c:'#e74c3c'},
-    {a:Math.PI*1.4,   b:Math.PI*1.6, c:'#f39c12'},
-    {a:Math.PI*1.6,   b:Math.PI*1.8, c:'#27ae60'},
-    {a:Math.PI*1.8,   b:Math.PI*2,   c:'#00d4aa'},
-  ];
-  segs.forEach(s=>{
-    ctx.beginPath();
-    ctx.arc(cx,cy,r,s.a,s.b);
-    ctx.arc(cx,cy,r-13,s.b,s.a,true);
-    ctx.closePath();
-    ctx.fillStyle=s.c;
-    ctx.globalAlpha=.75;
-    ctx.fill();
-    ctx.globalAlpha=1;
-  });
-
-  // Tick labels
-  ctx.fillStyle='#344060';
-  ctx.font='bold 8px monospace';
-  ctx.textAlign='center';
-  [['0',Math.PI],[['25'],Math.PI*1.25],['50',Math.PI*1.5],['75',Math.PI*1.75],['100',Math.PI*2]].forEach(([lbl,a])=>{
-    const rx=(r-18)*Math.cos(a), ry=(r-18)*Math.sin(a);
-    ctx.fillText(lbl, cx+rx, cy+ry+3);
-  });
-
-  // Needle
-  const angle = Math.PI + (val/100)*Math.PI;
-  ctx.save();
-  ctx.translate(cx,cy);
-  ctx.rotate(angle);
-  ctx.beginPath();
-  ctx.moveTo(0,4);
-  ctx.lineTo(r-5,0);
-  ctx.lineTo(0,-2);
-  ctx.closePath();
-  ctx.fillStyle='#ffffff';
-  ctx.globalAlpha=.9;
-  ctx.fill();
-  ctx.restore();
-
-  // Center cap
-  ctx.beginPath();
-  ctx.arc(cx,cy,5,0,Math.PI*2);
-  ctx.fillStyle='#fff';
-  ctx.globalAlpha=.9;
-  ctx.fill();
-  ctx.globalAlpha=1;
-}
-
+function fgEmoji(v){ return v<=25?'😨':v<=45?'😐':v<=75?'😁':'😈'; }
 function fgColor(v){
-  if(v<=25) return '#e74c3c';
-  if(v<=45) return '#e67e22';
-  if(v<=55) return '#f39c12';
-  if(v<=75) return '#27ae60';
+  if(v<=25) return '#ff3d5a';
+  if(v<=45) return '#ffaa00';
+  if(v<=75) return '#39ff88';
   return '#00d4aa';
 }
 
-function setFG(val,label,hist){
+let _lastFgVal = 61;
+function setFG(val, label, hist){
+  if(val==null) val = _lastFgVal;
+  _lastFgVal = val;
   const col = fgColor(val);
-  document.getElementById('fgNum').textContent = val;
-  document.getElementById('fgNum').style.color  = col;
-  document.getElementById('fgLbl').textContent = (label||'').toUpperCase();
-  document.getElementById('fgLbl').style.color  = col;
-  if(hist) document.getElementById('fgHist').innerHTML = hist;
-  drawGauge(val);
+  const emoji = fgEmoji(val);
+  const numEl   = document.getElementById('fgNum');
+  const lblEl   = document.getElementById('fgLbl');
+  const histEl  = document.getElementById('fgHist');
+  const emojiEl = document.getElementById('fgEmoji');
+  const barEl   = document.getElementById('fgBar');
+  const arrEl   = document.getElementById('fgArrow');
+  if(numEl)   { numEl.textContent=val; numEl.style.color=col; }
+  if(lblEl)   { lblEl.textContent=(label||'').toUpperCase()||numEl?.textContent; lblEl.style.color=col; }
+  if(emojiEl) { emojiEl.textContent=emoji; }
+  if(barEl)   { barEl.style.width=val+'%'; }
+  if(arrEl)   { arrEl.textContent = val>57?'↑':'↓'; arrEl.style.color = val>57?'var(--lime)':'var(--red)'; }
+  if(hist && histEl) histEl.textContent = hist;
 }
 
 // ════════════════════════════════════════════════════════════
@@ -993,39 +1082,49 @@ function drawSpark(id, data, positive){
   ctx.clearRect(0,0,W,H);
   if(!data||data.length<2) return;
   const mn=Math.min(...data), mx=Math.max(...data), rng=mx-mn||1;
-  const col = positive ? '#00d4aa' : '#ff4055';
-  const pts = data.map((v,i)=>({x:(i/(data.length-1))*W, y:H-((v-mn)/rng)*(H-2)-1}));
+  const col = positive ? '#39ff88' : '#ff3d5a';
+  const pts = data.map((v,i)=>({x:(i/(data.length-1))*W, y:H-((v-mn)/rng)*(H-3)-1}));
+  // gradient fill
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0, positive?'rgba(57,255,136,.28)':'rgba(255,61,90,.28)');
+  grad.addColorStop(1, positive?'rgba(57,255,136,.0)':'rgba(255,61,90,.0)');
   ctx.beginPath();
   pts.forEach((p,i)=> i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y));
-  ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.lineJoin='round'; ctx.stroke();
   ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
-  ctx.fillStyle = positive?'rgba(0,212,170,.08)':'rgba(255,64,85,.08)';
-  ctx.fill();
+  ctx.fillStyle=grad; ctx.fill();
+  // last-point dot
+  const last=pts[pts.length-1];
+  ctx.beginPath(); ctx.arc(last.x,last.y,2,0,Math.PI*2);
+  ctx.fillStyle=col; ctx.fill();
 }
 
 // ════════════════════════════════════════════════════════════
 // RENDER FUNCTIONS
 // ════════════════════════════════════════════════════════════
+let _prevPrices = {};
 function renderCoins(coins){
   const tb = document.getElementById('coinsBody');
   if(!tb) return;
   tb.innerHTML = coins.map(c=>{
     if(!sparks[c.sym]) sparks[c.sym] = c.spark || generateSpark(c.px,c.ch);
     const pos = c.ch>=0;
+    const prev = _prevPrices[c.sym];
+    const flashCls = prev==null?'': c.px>prev?'flash-up': c.px<prev?'flash-dn':'';
+    _prevPrices[c.sym] = c.px;
     return `<tr>
       <td><span class="rk">${c.r}</span></td>
       <td><div class="coin-info">
         <img class="coin-img" src="${c.img}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><circle cx=%2212%22 cy=%2212%22 r=%2212%22 fill=%22%23172035%22/></svg>'"/>
-        <div><div class="c-sym">${c.sym}</div><div class="c-name">${c.name}</div></div>
+        <div><div class="c-sym">${c.sym}</div><div class="c-name" style="font-family:var(--ui)">${c.name}</div></div>
       </div></td>
-      <td style="font-weight:700;font-size:13px">${fmtP(c.px)}</td>
-      <td class="${chCls(c.ch)}" style="font-size:12px;font-weight:700">${chStr(c.ch)}</td>
-      <td style="color:var(--text2);font-size:11px">${fmtV(c.vol)}</td>
-      <td style="color:var(--text2);font-size:11px">${fmtM(c.mc)}</td>
+      <td class="${flashCls}" style="font-weight:700;font-size:13px;transition:color .3s">${fmtP(c.px)}</td>
+      <td class="${pos?'pos':'neg'}" style="font-size:12px;font-weight:700">${chStr(c.ch)}</td>
+      <td style="color:var(--text2);font-size:11px;font-family:var(--ui)">${fmtV(c.vol)}</td>
+      <td style="color:var(--text2);font-size:11px;font-family:var(--ui)">${fmtM(c.mc)}</td>
       <td><canvas id="sp_${c.sym}" width="64" height="22"></canvas></td>
     </tr>`;
   }).join('');
-  // Draw sparklines after DOM
   requestAnimationFrame(()=>{
     coins.forEach(c => drawSpark('sp_'+c.sym, sparks[c.sym], c.ch>=0));
   });
@@ -1123,22 +1222,28 @@ function renderWhales(data){
   const el = document.getElementById('whaleBody');
   if(!el) return;
   el.className='pb fade-in';
-  el.innerHTML = data.map(w=>{
-    const vc = w.type==='buy'?'pos': w.type==='sell'?'neg':'';
-    return `<div class="whale-item">
+  el.innerHTML = data.map((w,i)=>{
+    // outflow=bullish=lime, inflow=bearish=red, move/swap=amber
+    const col = w.type==='buy'?'var(--lime)': w.type==='sell'?'var(--red)':'var(--amber)';
+    const tag = w.type==='buy'
+      ? `<span style="font-size:9px;color:var(--lime);font-weight:700;border:1px solid rgba(57,255,136,.3);padding:1px 4px;border-radius:2px;font-family:var(--ui)">OUTFLOW ↑</span>`
+      : w.type==='sell'
+      ? `<span style="font-size:9px;color:var(--red);font-weight:700;border:1px solid rgba(255,61,90,.3);padding:1px 4px;border-radius:2px;font-family:var(--ui)">INFLOW ↓</span>`
+      : `<span style="font-size:9px;color:var(--amber);font-weight:700;border:1px solid rgba(255,170,0,.3);padding:1px 4px;border-radius:2px;font-family:var(--ui)">TRANSFER</span>`;
+    return `<div class="whale-item" style="animation-delay:${i*0.08}s">
       <div class="w-icon">${w.icon}</div>
       <div class="w-info">
-        <div class="w-action">${w.action} <span style="color:var(--teal)">${w.asset}</span></div>
+        <div class="w-action">${w.action} <span style="color:var(--teal)">${w.asset}</span> ${tag}</div>
         <div class="w-addr">${w.from} → ${w.to}</div>
         <div class="w-amt">${w.amount}</div>
       </div>
       <div class="w-val">
-        <div class="w-usd ${vc}">${w.usd}</div>
+        <div class="w-usd" style="color:${col}">${w.usd}</div>
         <div class="w-time">${w.time}</div>
       </div>
     </div>`;
   }).join('');
-  el.innerHTML += `<div style="font-size:9px;color:var(--text3);text-align:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">⚡ ON-CHAIN DATA · DUNE ANALYTICS</div>`;
+  el.innerHTML += `<div style="font-size:9px;color:var(--text3);text-align:center;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.04)">⚡ ON-CHAIN DATA · DUNE ANALYTICS</div>`;
 }
 
 // ════════════════════════════════════════════════════════════
@@ -1611,7 +1716,7 @@ async function analyzeCustomCoin(col){
   const query=(inp.value||'').trim();
   if(!query) return;
 
-  const rows=['bias','rsi','stoch','macd','sma50','sma200','risk','target'];
+  const rows=['price','bias','rsi','stoch','macd','sma50','sma200','risk','target'];
   const setCell=(row,html)=>{ const el=document.getElementById(`c${col}-${row}`); if(el) el.innerHTML=html; };
   rows.forEach(r=>setCell(r,`<span class="comp-loading">analyzing…</span>`));
 
@@ -1652,6 +1757,9 @@ async function analyzeCustomCoin(col){
     const vsSma200=sma200?(cur-sma200):0;
 
     // 5 — populate cells
+    const ch24raw = closes.length>=2 ? ((cur-closes[closes.length-2])/closes[closes.length-2]*100) : null;
+    const ch24str = ch24raw!=null ? `<span style="font-size:11px;font-weight:400;color:${ch24raw>=0?'var(--teal)':'var(--red)'};margin-left:5px">${ch24raw>=0?'+':''}${ch24raw.toFixed(2)}%</span>` : '';
+    setCell('price', fmtP(cur) + ch24str);
     setCell('bias', taBias(rsi,macd,vsSma50,stoch));
     setCell('rsi',  taRsiLabel(rsi));
     setCell('stoch',taStochLabel(stoch));
@@ -1695,15 +1803,26 @@ async function updateCompPrices(){
     const btcPx = d.bitcoin?.usd;
     const solPx = d.solana?.usd;
     const xrpPx = d.ripple?.usd;
+    const ch24 = (v,c) => {
+      if(!c) return '';
+      const pos = c>=0;
+      return `<span style="font-size:11px;font-weight:400;color:${pos?'var(--teal)':'var(--red)'};margin-left:5px">${pos?'+':''}${c.toFixed(2)}%</span>`;
+    };
     if(btcPx){
+      const el = document.getElementById('compBtcPx');
+      if(el) el.innerHTML = fmtP(btcPx) + ch24(btcPx, d.bitcoin?.usd_24h_change);
       const t = document.getElementById('compBtcTarget');
       if(t) t.innerHTML = `$97,937 <span style="color:var(--text2);font-size:11px;font-weight:400">(now ${fmtP(btcPx)})</span>`;
     }
     if(solPx){
+      const el = document.getElementById('compSolPx');
+      if(el) el.innerHTML = fmtP(solPx) + ch24(solPx, d.solana?.usd_24h_change);
       const t = document.getElementById('compSolTarget');
       if(t) t.innerHTML = `$90.74 break <span style="color:var(--text2);font-size:11px;font-weight:400">(now ${fmtP(solPx)})</span>`;
     }
     if(xrpPx){
+      const el = document.getElementById('compXrpPx');
+      if(el) el.innerHTML = fmtP(xrpPx) + ch24(xrpPx, d.ripple?.usd_24h_change);
       const t = document.getElementById('compXrpTarget');
       if(t) t.innerHTML = `$1.51 → $1.81 <span style="color:var(--text2);font-size:11px;font-weight:400">(now ${fmtP(xrpPx)})</span>`;
     }
@@ -1837,7 +1956,8 @@ async function refresh(){
 
   // Fear & Greed
   if(fng){
-    setFG(fng.val, fng.label, fng.hist+' &nbsp;·&nbsp; <span style="color:var(--text)">'+fng.val+' now</span>');
+    const trend = fng.val > (_lastFgVal||57) ? 'Getting greedier' : 'Getting fearful';
+    setFG(fng.val, fng.label, `${trend} · ${fng.hist}`);
   }
 
   // Static panels (seeded) + live news
@@ -1858,12 +1978,18 @@ async function refresh(){
 // ════════════════════════════════════════════════════════════
 function startTimer(){
   cdSec = REFRESH_SEC;
-  const el = document.getElementById('cd');
+  const el   = document.getElementById('cd');
+  const ring = document.getElementById('cdRingFill');
+  const circ = 82; // 2π×13
   const t = setInterval(()=>{
     cdSec--;
     if(el){
       const m=Math.floor(cdSec/60), s=cdSec%60;
       el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    }
+    if(ring){
+      const pct = cdSec / REFRESH_SEC;
+      ring.style.strokeDashoffset = circ * (1 - pct);
     }
     if(cdSec<=0){ clearInterval(t); refresh().then(startTimer); }
   },1000);
